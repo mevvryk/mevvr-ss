@@ -12,8 +12,8 @@ $script:rpt = @{
     Tamper = New-Object 'Collections.Generic.List[string]'
     Warn   = New-Object 'Collections.Generic.List[string]'
 }
-$script:cheatRx = 'killaura|aimassist|triggerbot|autoclick|opautoclick|gsautoclick|speedautoclick|tinytask|autohotkey|keyran|macrogamer|xmouse|xmbutton|clumsy|netlimiter|lagswitch|cheatengine|extremeinjector|xenos|ghinjector|vape|slinky|drip|doomsday|exloader|celestial|nursultan|expensive|wexside|catlavan|wurst|meteor|aristois|liquidbounce|baritone|freecam|xray|anchormacro|autoanchor|crystalaura|autototem|prestige|boze|rusherhack|futureclient|selfdestruct|francium|liminar|deltaclient|haruka|avalone|whiteghost|nevermore|backtrack|fakelag'
-$script:cleanRx = 'fsutil\s+usn\s+deletejournal|wevtutil\s+cl|Clear-EventLog|sc\s+(stop|config).*(SysMain|PcaSvc|DPS|EventLog|bam)|reg\s+(delete|add).*(Prefetch|bam|UserAssist|Store)|EnablePrefetcher'
+$script:cheatRx = 'killaura|aimassist|triggerbot|autoclick|opautoclick|gsautoclick|speedautoclick|tinytask|autohotkey|keyran|macrogamer|xmouse|xmbutton|clumsy|netlimiter|lagswitch|cheatengine|extremeinjector|xenos|ghinjector|vape|slinky|drip|doomsday|exloader|celestial|nursultan|expensive|wexside|catlavan|wurst|meteor|aristois|liquidbounce|baritone|freecam|xray|anchormacro|autoanchor|crystalaura|autototem|prestige|boze|rusherhack|futureclient|selfdestruct|francium|liminar|deltaclient|haruka|avalone|whiteghost|nevermore|backtrack|fakelag|skript\.gg|susano'
+$script:cleanRx = 'fsutil\s+usn\s+deletejournal|wevtutil\s+cl|Clear-EventLog|vssadmin\s+delete\s+shadows|sc\s+(stop|config).*(SysMain|PcaSvc|DPS|EventLog|bam)|reg\s+(delete|add).*(Prefetch|bam|UserAssist|Store)|EnablePrefetcher'
 
 function addR([string]$k, [string]$m) {
     if ($m -and -not $script:rpt[$k].Contains($m)) { [void]$script:rpt[$k].Add($m) }
@@ -35,11 +35,11 @@ $cRed    = [Drawing.Color]::FromArgb(185, 55, 65)
 $cText   = [Drawing.Color]::FromArgb(232, 237, 246)
 $cMuted  = [Drawing.Color]::FromArgb(150, 162, 184)
 
-$fTitle = New-Object Drawing.Font('Segoe UI', 12, [Drawing.FontStyle]::Bold)
-$fSec   = New-Object Drawing.Font('Segoe UI', 10, [Drawing.FontStyle]::Bold)
-$fBtn   = New-Object Drawing.Font('Segoe UI', 9, [Drawing.FontStyle]::Bold)
-$fText  = New-Object Drawing.Font('Segoe UI', 8.8)
-$fMono  = New-Object Drawing.Font('Consolas', 9.2)
+$fTitle = New-Object Drawing.Font('Segoe UI', 11.5, [Drawing.FontStyle]::Bold)
+$fSec   = New-Object Drawing.Font('Segoe UI', 9.5, [Drawing.FontStyle]::Bold)
+$fBtn   = New-Object Drawing.Font('Segoe UI', 8.8, [Drawing.FontStyle]::Bold)
+$fText  = New-Object Drawing.Font('Segoe UI', 8.6)
+$fMono  = New-Object Drawing.Font('Consolas', 9)
 
 $script:logColors = @{
     'White'    = [Drawing.Color]::FromArgb(230, 236, 245)
@@ -68,7 +68,7 @@ function Run-RemotePs1([string]$title, [string]$url) {
     try {
         $su = $url -replace "'",""
         $st = $title -replace "'","" -replace '"',''
-        $arg = "-NoExit -ExecutionPolicy Bypass -Command `"[Net.ServicePointManager]::SecurityProtocol=3072; `$Host.UI.RawUI.WindowTitle='$st'; Write-Host 'Запуск: $st' -ForegroundColor Cyan; Invoke-Expression (Invoke-RestMethod '$su')`""
+        $arg = "-NoExit -ExecutionPolicy Bypass -Command `"[Net.ServicePointManager]::SecurityProtocol=3072; `$Host.UI.RawUI.WindowTitle='$st'; Write-Host 'Start: $st' -ForegroundColor Cyan; Invoke-Expression (Invoke-RestMethod '$su')`""
         Start-Process powershell.exe -ArgumentList $arg
     } catch {
         [Windows.Forms.MessageBox]::Show("Ошибка запуска $title`: $($_.Exception.Message)", "FEELZ SS HUB")
@@ -81,10 +81,9 @@ function Open-Url([string]$url) {
     }
 }
 
-function New-FlatBtn([string]$txt, [int]$x, [int]$y, [int]$w, [int]$h, $bg, $fg = $null) {
+function New-FlatBtn([string]$txt, [int]$w, [int]$h, $bg, $fg = $null) {
     $b = New-Object Windows.Forms.Button
     $b.Text = $txt
-    $b.Location = New-Object Drawing.Point($x, $y)
     $b.Size = New-Object Drawing.Size($w, $h)
     $b.FlatStyle = [Windows.Forms.FlatStyle]::Flat
     $b.FlatAppearance.BorderSize = 0
@@ -92,10 +91,11 @@ function New-FlatBtn([string]$txt, [int]$x, [int]$y, [int]$w, [int]$h, $bg, $fg 
     $b.ForeColor = if ($fg) { $fg } else { $cText }
     $b.Font = $fBtn
     $b.Cursor = [Windows.Forms.Cursors]::Hand
+    $b.Margin = New-Object Windows.Forms.Padding(3)
     return $b
 }
 
-# ==================== ФУНКЦИИ ПРОВЕРОК ====================
+# ==================== ФУНКЦИИ ОСНОВНОГО ЧЕКА ====================
 function f1 {
     if (-not ('HScan3' -as [type])) {
         Add-Type 'using System;using System.Collections.Generic;using System.Diagnostics;using System.IO;using System.Runtime.InteropServices;using System.Text;using System.Threading.Tasks;public static class HScan3{delegate bool EnumWinProc(IntPtr h,IntPtr l);[DllImport("user32.dll")]static extern bool EnumWindows(EnumWinProc fn,IntPtr l);[DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern int GetClassName(IntPtr h,StringBuilder s,int c);[DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern int GetWindowText(IntPtr h,StringBuilder s,int c);[DllImport("user32.dll")]static extern uint GetWindowThreadProcessId(IntPtr h,out int pid);[DllImport("user32.dll")]static extern bool IsWindowVisible(IntPtr h);[DllImport("ntdll.dll")]static extern int NtQuerySystemInformation(int c,IntPtr b,int l,out int r);[DllImport("kernel32.dll")]static extern IntPtr OpenProcess(uint a,bool i,int p);[DllImport("kernel32.dll")]static extern IntPtr GetCurrentProcess();[DllImport("kernel32.dll")]static extern bool DuplicateHandle(IntPtr s,IntPtr h,IntPtr t,out IntPtr o,uint a,bool i,uint f);[DllImport("kernel32.dll")]static extern uint GetFileType(IntPtr h);[DllImport("kernel32.dll",CharSet=CharSet.Unicode)]static extern uint GetFinalPathNameByHandleW(IntPtr h,StringBuilder s,uint c,uint f);[DllImport("kernel32.dll")]static extern bool CloseHandle(IntPtr h);public static Dictionary<int,string> McWins(){var d=new Dictionary<int,string>();var cs=new StringBuilder(128);var ts=new StringBuilder(256);EnumWindows(delegate(IntPtr h,IntPtr l){cs.Clear();if(GetClassName(h,cs,cs.Capacity)>0){string cl=cs.ToString();if(cl=="GLFW30"||cl=="LWJGL"||cl=="SunAwtFrame"){ts.Clear();GetWindowText(h,ts,ts.Capacity);string ti=ts.ToString();if(cl=="SunAwtFrame"&&ti.IndexOf("Minecraft",StringComparison.OrdinalIgnoreCase)<0)return true;int pid;GetWindowThreadProcessId(h,out pid);if(pid>0){bool vis=IsWindowVisible(h);string info=(vis?"":"[ТРЕЙ/СКРЫТО] ")+cl+(ti.Length>0?": "+ti:"");if(!d.ContainsKey(pid)||(ti.Length>0&&(vis||!d[pid].Contains(": "))))d[pid]=info;}}}return true;},IntPtr.Zero);return d;}static string PathOf(IntPtr d){try{if(GetFileType(d)==1){var sb=new StringBuilder(1024);uint l=GetFinalPathNameByHandleW(d,sb,(uint)sb.Capacity,0);if(l>0&&l<sb.Capacity){string p=sb.ToString();if(p.StartsWith("\\\\?\\UNC\\"))return "\\\\"+p.Substring(8);if(p.StartsWith("\\\\?\\"))return p.Substring(4);return p;}}}finally{CloseHandle(d);}return null;}public static string[] Files(int pid){IntPtr hp=OpenProcess(0x40,false,pid);if(hp==IntPtr.Zero)return null;var res=new HashSet<string>(StringComparer.OrdinalIgnoreCase);IntPtr buf=IntPtr.Zero;try{using(var fs=new FileStream(typeof(object).Assembly.Location,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)){IntPtr mh=fs.SafeFileHandle.DangerousGetHandle();int mp=Process.GetCurrentProcess().Id,sz=0x200000,rl=0,st=0,ps=IntPtr.Size,es=ps*3+16,ft=-1;for(int k=0;k<12;k++){buf=Marshal.AllocHGlobal(sz);st=NtQuerySystemInformation(64,buf,sz,out rl);if(st!=unchecked((int)0xC0000004))break;Marshal.FreeHGlobal(buf);buf=IntPtr.Zero;sz=Math.Max(sz*2,rl+0x100000);}if(st!=0||buf==IntPtr.Zero)return new string[0];long n=Marshal.ReadIntPtr(buf).ToInt64(),b0=buf.ToInt64()+ps*2;for(long i=0;i<n;i++){IntPtr c=new IntPtr(b0+i*es);if(Marshal.ReadIntPtr(c,ps).ToInt64()==mp&&Marshal.ReadIntPtr(c,ps*2)==mh){ft=(ushort)Marshal.ReadInt16(c,ps*3+6);break;}}if(ft<0)return new string[0];IntPtr cp=GetCurrentProcess();for(long i=0;i<n;i++){IntPtr c=new IntPtr(b0+i*es);if(Marshal.ReadIntPtr(c,ps).ToInt64()!=pid||(ushort)Marshal.ReadInt16(c,ps*3+6)!=ft)continue;uint ac=(uint)Marshal.ReadInt32(c,ps*3);IntPtr d;if(!DuplicateHandle(hp,Marshal.ReadIntPtr(c,ps*2),cp,out d,0,false,2))continue;string p=null;if(ac==0x12019f||ac==0x1a019f||ac==0x120189){IntPtr dc=d;var t=Task.Run(()=>PathOf(dc));if(t.Wait(25))p=t.Result;}else{p=PathOf(d);}if(p!=null)res.Add(p);}}}finally{if(buf!=IntPtr.Zero)Marshal.FreeHGlobal(buf);CloseHandle(hp);}var a=new string[res.Count];res.CopyTo(a);return a;}}'
@@ -331,7 +331,7 @@ function f1 {
                 for ($i = 0; $i -lt $hashes.Count; $i += 100) {
                     $chunk = $hashes[$i..([math]::Min($i + 99, $hashes.Count - 1))]
                     $body = '{"hashes":[' + (($chunk | % { '"' + $_ + '"' }) -join ',') + '],"algorithm":"sha1"}'
-                    $resp = Invoke-RestMethod -Uri 'https://api.modrinth.com/v2/version_files' -Method Post -ContentType 'application/json' -Headers @{'User-Agent'='FeelzSSHub/3.0'} -Body $body -TimeoutSec 10 -EA Stop
+                    $resp = Invoke-RestMethod -Uri 'https://api.modrinth.com/v2/version_files' -Method Post -ContentType 'application/json' -Headers @{'User-Agent'='FeelzSSHub/4.0'} -Body $body -TimeoutSec 10 -EA Stop
                     if ($resp) { foreach ($prop in $resp.PSObject.Properties) { $mrMap[$prop.Name.ToLower()] = $prop.Value.project_id } }
                 }
                 $mrApiOk = $true
@@ -340,7 +340,7 @@ function f1 {
                     for ($i = 0; $i -lt $pids.Count; $i += 100) {
                         $pChunk = $pids[$i..([math]::Min($i + 99, $pids.Count - 1))]
                         $pJson = '[' + (($pChunk | % { '"' + $_ + '"' }) -join ',') + ']'
-                        $pResp = Invoke-RestMethod -Uri ('https://api.modrinth.com/v2/projects?ids=' + [uri]::EscapeDataString($pJson)) -Method Get -Headers @{'User-Agent'='FeelzSSHub/3.0'} -TimeoutSec 10 -EA Stop
+                        $pResp = Invoke-RestMethod -Uri ('https://api.modrinth.com/v2/projects?ids=' + [uri]::EscapeDataString($pJson)) -Method Get -Headers @{'User-Agent'='FeelzSSHub/4.0'} -TimeoutSec 10 -EA Stop
                         foreach ($pr in @($pResp)) { if ($pr.id) { $mrProj[$pr.id] = $pr.title } }
                     }
                 }
@@ -534,7 +534,7 @@ function f2 {
             if (!$pf) { wLog "    (запусков за $($script:hrs)ч нет; всего: $($allPf.Count))" 'Gray' }
             else {
                 foreach ($x in $pf | select -First 45) {
-                    $col = if ($x.Name -match $script:cheatRx -or $x.Name -notmatch '\.EXE-[0-9A-F]{8}\.pf$') { 'Red' } elseif ($x.Name -match '^(RUNDLL32|REGSVR32|FSUTIL|WEVTUTIL|SC|REG|REGEDIT|CMD|POWERSHELL)\.EXE') { 'Yellow' } else { 'White' }
+                    $col = if ($x.Name -match $script:cheatRx -or $x.Name -notmatch '\.EXE-[0-9A-F]{8}\.pf$') { 'Red' } elseif ($x.Name -match '^(RUNDLL32|REGSVR32|FSUTIL|WEVTUTIL|SC|REG|REGEDIT|CMD|POWERSHELL|VSSADMIN)\.EXE') { 'Yellow' } else { 'White' }
                     wLog "    $($x.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')) | $($x.Name)" $col
                     if ($x.Name -match $script:cheatRx) { addR 'Crit' "Prefetch: запускался $($x.Name)" }
                     elseif ($x.Name -notmatch '\.EXE-[0-9A-F]{8}\.pf$') { addR 'Crit' "Prefetch: запуск файла с не-.exe расширением ($($x.Name))" }
@@ -889,15 +889,14 @@ function fMouse($targetBox = $null) {
             $files = @(gci $ed -File -Force -Recurse -Depth 3 -EA 0 | ? { $_.Name -match $br.F } | sort LastWriteTime -Descending)
             $recentF = @($files | ? { $_.LastWriteTime -ge $cut })
             $hdrCol = if ($recentF.Count -gt 0 -or $dMod -ge $cut) { 'Red' } else { 'Yellow' }
-            wLog "  [$($br.B)] $ed  (папка изм: $($dMod.ToString('yyyy-MM-dd HH:mm:ss')) | свежих файлов: $($recentF.Count))" $hdrCol $box
+            wLog "  [$($br.B)] $ed  (папка изм: $($dMod.ToString('yyyy-MM-dd HH:mm:ss')) | свежих: $($recentF.Count))" $hdrCol $box
             if ($recentF.Count -gt 0) { addR 'Warn' "ПО мыши [$($br.B)]: свежие изменения конфигов ($($recentF.Count) шт) в $ed" }
             foreach ($rf in ($files | select -First 5)) {
                 $fCol = if ($rf.LastWriteTime -ge $cut) { 'Red' } else { 'Gray' }
                 wLog "    $($rf.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')) | $([math]::Round($rf.Length/1KB,1)) KB | $($rf.FullName)" $fCol $box
             }
             if ($targetBox -and $script:pnlMouseBtns) {
-                $ob = New-FlatBtn "Открыть: $($br.B)" 0 0 175 28 $cBtn
-                $ob.Margin = New-Object Windows.Forms.Padding(3)
+                $ob = New-FlatBtn "Открыть: $($br.B)" 168 28 $cBtn
                 $ob.Tag = $ed
                 $ob.Add_Click({ Start-Process explorer.exe -ArgumentList "`"$($this.Tag)`"" })
                 [void]$script:pnlMouseBtns.Controls.Add($ob)
@@ -909,7 +908,7 @@ function fMouse($targetBox = $null) {
 
 function fRep {
     wLog "`r`n============================================================" 'Cyan'
-    wLog "  ИТОГОВЫЙ ОТЧЁТ ПРОВЕРКИ (Feelz.GG п. 2.1 / 2.4 | период $($script:hrs)ч)" 'Cyan'
+    wLog "  ИТОГОВЫЙ ОТЧЁТ ПРОВЕРКИ (Feelz.GG п. 2.1 / 2.4 | $($script:hrs)ч)" 'Cyan'
     wLog "============================================================" 'Cyan'
     if ($script:rpt.Crit.Count -gt 0) {
         wLog "`r`n  [КРИТИЧНО - ПРИЗНАКИ ЧИТОВ / МАКРОСОВ / ИНЖЕКТА] ($($script:rpt.Crit.Count)):" 'Red'
@@ -931,77 +930,316 @@ function fRep {
     wLog "============================================================" 'Cyan'
 }
 
-# ==================== СОЗДАНИЕ ОКНА GUI ====================
+# ==================== АВТОМАТИЗАЦИЯ SYSTEM INFORMER ====================
+function fSI-RecentStart {
+    $b = $script:rtbSI
+    wLog "`r`n=== ПОСЛЕДНИЕ ЗАПУЩЕННЫЕ ПРОЦЕССЫ И LOGON TIME ===" 'Cyan' $b
+    try { $bt = (gcim Win32_OperatingSystem -EA Stop).LastBootUpTime; wLog ("  Запуск системы (Boot):   " + $bt.ToString('yyyy-MM-dd HH:mm:ss')) 'White' $b } catch {}
+    try {
+        $ls = @(gcim Win32_LogonSession -Filter "LogonType=2 OR LogonType=11" -EA Stop | sort StartTime -Descending | select -First 3)
+        foreach ($s in $ls) { wLog ("  Вход пользователя (LogonType $($s.LogonType)): " + $s.StartTime.ToString('yyyy-MM-dd HH:mm:ss')) 'Green' $b }
+    } catch { wLog "  LogonSession недоступен (нужны права админа)" 'Yellow' $b }
+    $svcMap = @{}
+    try { gcim Win32_Service -Filter "State='Running'" -EA Stop | % { $pidS = [int]$_.ProcessId; if ($pidS -gt 0) { if (-not $svcMap[$pidS]) { $svcMap[$pidS] = @() }; $svcMap[$pidS] += $_.Name } } } catch {}
+    $procs = @(Get-Process -EA 0 | % {
+        $st = try { $_.StartTime } catch { $null }
+        if ($st) {
+            $path = try { $_.MainModule.FileName } catch { '' }
+            $sv = if ($svcMap.ContainsKey($_.Id)) { ' [Службы: ' + (($svcMap[$_.Id] | select -First 4) -join ',') + ']' } else { '' }
+            [pscustomobject]@{ T=$st; D=$st.ToString('HH:mm:ss'); P=$_.ProcessName; Id=$_.Id; Info=$sv; Path=$path }
+        }
+    } | ? { $_ } | sort T -Descending | select -First 28)
+    wLog "  -- Топ-28 самых свежих процессов (аналог Relative start time) --" 'DarkCyan' $b
+    foreach ($pr in $procs) {
+        $col = if ($pr.Info -match 'PcaSvc|DPS|SysMain|EventLog|bam' -or $pr.P -eq 'explorer') { 'Yellow' } elseif ($pr.Path -match '\\(?:Temp|Downloads|Desktop)\\') { 'Red' } else { 'White' }
+        wLog ("  {0} | PID {1,-6} | {2,-20} {3} {4}" -f $pr.D, $pr.Id, $pr.P, $pr.Info, $pr.Path) $col $b
+    }
+}
+
+function fSI-UnsignedProcs {
+    $b = $script:rtbSI
+    wLog "`r`n=== НЕПОДПИСАННЫЕ ЗАПУЩЕННЫЕ ПРОЦЕССЫ ===" 'Cyan' $b
+    $wd = [regex]::Escape($env:WINDIR)
+    $checked = @{}; $cnt = 0
+    foreach ($p in (Get-Process -EA 0)) {
+        $fp = try { $p.MainModule.FileName } catch { $null }
+        if (-not $fp -or $fp -match "^$wd\\(?:System32|SysWOW64)\\") { continue }
+        if (-not $checked.ContainsKey($fp)) {
+            $sg = Get-AuthenticodeSignature $fp -EA 0
+            $checked[$fp] = if ($sg) { $sg.Status.ToString() } else { 'NoSig' }
+        }
+        if ($checked[$fp] -ne 'Valid') {
+            $cnt++
+            $col = if ($fp -match '\\(?:Temp|Downloads|Desktop|AppData)\\|^[^C]:\\') { 'Red' } else { 'Yellow' }
+            wLog ("  [{0}] PID {1,-6} | {2,-18} | {3}" -f $checked[$fp], $p.Id, $p.ProcessName, $fp) $col $b
+        }
+    }
+    if ($cnt -eq 0) { wLog "  Неподписанных запущенных процессов вне System32 не найдено." 'Green' $b }
+}
+
+function fSI-DnsCache {
+    $b = $script:rtbSI
+    wLog "`r`n=== DNS-КЭШ СИСТЕМЫ (АНАЛОГ ДАМПА DNSCACHE) ===" 'Cyan' $b
+    $entries = @()
+    try {
+        $entries = @(Get-DnsClientCache -EA Stop | % { $_.Entry } | ? { $_ } | sort -Unique)
+    } catch {
+        $raw = ipconfig /displaydns 2>$null
+        $entries = @($raw | ? { $_ -match 'Record Name|Имя записи' } | % { ($_ -split ':',2)[1].Trim() } | ? { $_ } | sort -Unique)
+    }
+    if ($entries.Count -eq 0) { wLog "  DNS-кэш пуст или служба Dnscache остановлена." 'Yellow' $b; return }
+    wLog "  Всего уникальных доменов в кэше: $($entries.Count)" 'Gray' $b
+    $sus = @($entries | ? { $_ -match '(\.(gg|xyz|in|cc|su|to|club|pw|top)$)|vape|slinky|drip|doomsday|nursultan|celestial|wexside|expensive|meteor|wurst|liquidbounce|cheat|bypass|skript|susano|echo\.ac|feelz' })
+    if ($sus.Count -eq 0) { wLog "  Доменов зон .gg/.xyz/.in/.cc или чит-ключевых слов не найдено." 'Green' $b }
+    else {
+        wLog "  Совпадения по зонам (.gg/.xyz/.in/.cc/читы) ($($sus.Count)):" 'Yellow' $b
+        foreach ($d in $sus | select -First 60) {
+            $col = if ($d -match $script:cheatRx) { 'Red' } else { 'Yellow' }
+            wLog "    $d" $col $b
+        }
+    }
+}
+
+function fSI-SmartAndHollow {
+    $b = $script:rtbSI
+    wLog "`r`n=== SMARTSCREEN ADS (ANAHEIM) И HOLLOWING TEMP (THxxxx.tmp) ===" 'Cyan' $b
+    $dl = (gp 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders' -EA 0).'{374DE290-123F-4565-9164-39C4925E467B}'
+    $dl = if ($dl) { [Environment]::ExpandEnvironmentVariables($dl) } else { "$env:USERPROFILE\Downloads" }
+    $desk = [Environment]::GetFolderPath('Desktop')
+    $dirs = @($dl, $desk, $env:TEMP, "$env:WINDIR\Temp") | ? { $_ -and [IO.Directory]::Exists($_) } | sort -Unique
+    $thHits = @()
+    foreach ($d in @($env:TEMP, "$env:WINDIR\Temp")) {
+        if ($d -and [IO.Directory]::Exists($d)) {
+            $thHits += @(gci $d -File -Force -EA 0 | ? { $_.Name -match '^TH[a-zA-Z0-9]{4}\.tmp$' })
+        }
+    }
+    if ($thHits) {
+        foreach ($th in $thHits) { wLog "  ! HOLLOWING TEMP: $($th.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')) | $($th.FullName)" 'Red' $b }
+    } else { wLog "  Файлы THxxxx.tmp в Temp не найдены." 'Green' $b }
+    $ssCnt = 0
+    foreach ($d in $dirs) {
+        gci $d -File -Force -Recurse -Depth 1 -EA 0 | ? { $_.Extension -match '^\.(exe|dll|jar|msi|bat|zip|rar)$' } | % {
+            $fp = $_.FullName
+            $ss = try { gc $fp -Stream SmartScreen -EA Stop } catch { $null }
+            if ($ss) {
+                $ssCnt++
+                wLog "  ! SMARTSCREEN ADS [$($ss -join ',')] -> $fp" 'Yellow' $b
+            }
+        }
+    }
+    if ($ssCnt -eq 0) { wLog "  Файлов с потоком SmartScreen ADS (anaheim/Warn) в Downloads/Desktop/Temp не найдено." 'Gray' $b }
+}
+
+# ==================== АНАЛИЗАТОР ФАЙЛА (ЭНТРОПИЯ / MINI-DiE) И USN ====================
+function fAnalyzeFile {
+    $b = $script:rtbUsn
+    if (-not ('FileAna' -as [type])) {
+        Add-Type 'using System;using System.Collections.Generic;using System.IO;using System.Text;public static class FileAna{public static double Entropy(string path,out string magic,out string[] hits){magic="";var h=new List<string>();long[] cnt=new long[256];long total=0;byte[] buf=new byte[65536];byte[] head=new byte[4];int headRead=0;byte[] sample=null;using(var fs=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)){int r;while((r=fs.Read(buf,0,buf.Length))>0){if(headRead<4){int take=Math.Min(4-headRead,r);Array.Copy(buf,0,head,headRead,take);headRead+=take;}for(int i=0;i<r;i++)cnt[buf[i]]++;total+=r;}if(fs.Length>0){int sl=(int)Math.Min(fs.Length,12*1024*1024);sample=new byte[sl];fs.Position=0;fs.Read(sample,0,sl);}}if(headRead>=2){if(head[0]==0x4D&&head[1]==0x5A)magic="MZ (EXE/DLL/SYS)";else if(head[0]==0x50&&head[1]==0x4B)magic="PK (ZIP/JAR)";else if(head[0]==0x52&&head[1]==0x61)magic="RAR";else if(head[0]==0x37&&head[1]==0x7A)magic="7Z";else magic=BitConverter.ToString(head,0,headRead);}double ent=0.0;if(total>0){for(int i=0;i<256;i++){if(cnt[i]==0)continue;double p=(double)cnt[i]/total;ent-=p*Math.Log(p,2.0);}}if(sample!=null){string asc=Encoding.ASCII.GetString(sample);string[] keys=new string[]{"WriteProcessMemory","VirtualAllocEx","CreateRemoteThread","ReadProcessMemory","SetWindowsHookEx","GetAsyncKeyState","SendInput","mouse_event","JNI_GetCreatedJavaVMs","AttachCurrentThread","wglSwapBuffers","IsDebuggerPresent","VMProtect","Themida","UPX0","UPX1","Enigma",".vmp0","KillAura","AimAssist","AutoClicker","SelfDestruct","Backtrack","Triggerbot"};foreach(string k in keys){if(asc.IndexOf(k,StringComparison.OrdinalIgnoreCase)>=0)h.Add(k);}}hits=h.ToArray();return Math.Round(ent,3);}}'
+    }
+    $ofd = New-Object Windows.Forms.OpenFileDialog
+    $ofd.Title = 'Выбери файл для статического анализа (без запуска)'
+    $ofd.Filter = 'Исполняемые и JAR (*.exe;*.dll;*.jar;*.sys)|*.exe;*.dll;*.jar;*.sys|Все файлы (*.*)|*.*'
+    if ($ofd.ShowDialog() -ne [Windows.Forms.DialogResult]::OK) { return }
+    $fp = $ofd.FileName
+    $fi = [IO.FileInfo]$fp
+    wLog "`r`n=== СТАТИЧЕСКИЙ АНАЛИЗ ФАЙЛА (MINI-DiE) ===" 'Cyan' $b
+    wLog "  Файл:   $fp" 'White' $b
+    wLog ("  Размер: {0} KB | Создан: {1} | Изменён: {2}" -f [math]::Round($fi.Length/1KB,1), $fi.CreationTime.ToString('yyyy-MM-dd HH:mm:ss'), $fi.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')) 'Gray' $b
+    $magic = ''; $hits = $null
+    $ent = [FileAna]::Entropy($fp, [ref]$magic, [ref]$hits)
+    $eCol = if ($ent -ge 7.3) { 'Red' } elseif ($ent -ge 6.6) { 'Yellow' } else { 'Green' }
+    $eTxt = if ($ent -ge 7.3) { '[ВЫСОКАЯ - вероятен пакер/шифрование: Themida/VMProtect/UPX]' } elseif ($ent -ge 6.6) { '[СРЕДНЯЯ/СЖАТ]' } else { '[НОРМА]' }
+    wLog "  Magic:    $magic" 'White' $b
+    wLog "  Энтропия: $ent / 8.0  $eTxt" $eCol $b
+    $sg = Get-AuthenticodeSignature $fp -EA 0
+    if ($sg) {
+        $sCol = if ($sg.Status -eq 'Valid') { 'Green' } else { 'Red' }
+        $subj = if ($sg.SignerCertificate) { $sg.SignerCertificate.Subject } else { '-' }
+        wLog "  Подпись:  $($sg.Status) | $subj" $sCol $b
+    }
+    try {
+        $h1 = (Get-FileHash $fp -Algorithm SHA1 -EA Stop).Hash
+        $h2 = (Get-FileHash $fp -Algorithm SHA256 -EA Stop).Hash
+        wLog "  SHA-1:    $h1" 'Gray' $b
+        wLog "  SHA-256:  $h2" 'Gray' $b
+    } catch {}
+    $streams = @(Get-Item $fp -Stream * -EA 0 | ? { $_.Stream -ne ':$DATA' })
+    if ($streams) {
+        wLog "  Потоки NTFS (ADS):" 'Yellow' $b
+        foreach ($st in $streams) {
+            $sc = (gc $fp -Stream $st.Stream -EA 0) -join ' | '
+            wLog "    :$($st.Stream) -> $sc" 'Yellow' $b
+        }
+    } else { wLog "  Потоки NTFS (ADS): нет (или копирован с FAT32)" 'Gray' $b }
+    if ($hits -and $hits.Count -gt 0) {
+        wLog ("  ! НАЙДЕНЫ СИГНАТУРЫ / ИМПОРТЫ ($($hits.Count)): " + ($hits -join ', ')) 'Red' $b
+    } else { wLog "  Подозрительные импорты/пакеры (в первых 12 МБ): не найдены" 'Green' $b }
+}
+
+function fCheckUsn {
+    $b = $script:rtbUsn
+    wLog "`r`n=== ПРОВЕРКА ТОМОВ, USN JOURNAL, FAT32/exFAT И VSS ===" 'Cyan' $b
+    foreach ($dr in ([IO.DriveInfo]::GetDrives() | ? { $_.IsReady })) {
+        $fs = $dr.DriveFormat
+        $col = if ($fs -ne 'NTFS') { 'Red' } else { 'Green' }
+        $note = if ($fs -ne 'NTFS') { ' [НЕТ USN JOURNAL! Используй FTK Imager]' } else { '' }
+        wLog ("  Том {0} ({1}) | ФС: {2} | {3} ГБ{4}" -f $dr.Name, $dr.DriveType, $fs, [math]::Round($dr.TotalSize/1GB,1), $note) $col $b
+        if ($fs -eq 'NTFS' -and $script:isAdm) {
+            $let = $dr.Name.TrimEnd('\')
+            $q = fsutil usn queryjournal $let 2>&1
+            if ($LASTEXITCODE -eq 0) {
+                $lines = @($q | ? { $_ -match 'ID|First Usn|Next Usn|Maximum Size|Журнал|Первый|Следующий|Максимальный' } | select -First 5)
+                foreach ($ln in $lines) { wLog ("    " + $ln.Trim()) 'Gray' $b }
+            } else { wLog "    ! USN Journal не активен или нет доступа на $let" 'Red' $b }
+        }
+    }
+    if (!$script:isAdm) { wLog "  Для fsutil usn queryjournal и vssadmin нужны права администратора." 'Yellow' $b }
+    else {
+        wLog "  -- Теневые копии тома (VSS) --" 'DarkCyan' $b
+        $vss = vssadmin list shadows 2>&1
+        $shCnt = @($vss | ? { $_ -match 'Shadow Copy ID|Идентификатор теневой копии' }).Count
+        wLog "  Найдено теневых копий: $shCnt (если > 0, запускай MFTECmd и PECmd с ключом --vss)" $(if($shCnt -gt 0){'Green'}else{'Yellow'}) $b
+    }
+}
+
+function fUsnGuide {
+    $b = $script:rtbUsn
+    wLog "`r`n=== ШПАРГАЛКА ПО USN JOURNAL И ЭНТРОПИИ ===" 'Cyan' $b
+    wLog "  1. Timestomping (подмена дат .pf / .exe / чита):" 'Yellow' $b
+    wLog "     В USN выглядит как: Basic Info Change | Close (признак вмешательства!)." 'White' $b
+    wLog "  2. Hex-модификация файла:" 'Yellow' $b
+    wLog "     В USN: Data Overwrite, Data Extend | Data Truncation или Data Extend | Close." 'White' $b
+    wLog "  3. Удаление через Shift+Delete:" 'Yellow' $b
+    wLog "     Корзину не трогает, но в USN всегда пишется File Delete | Close." 'White' $b
+    wLog "  4. Подмена ADS (Zone.Identifier / SmartScreen):" 'Yellow' $b
+    wLog "     В USN ищи события Stream Change." 'White' $b
+    wLog "  5. Удаление самого USN Journal (fsutil usn deletejournal):" 'Yellow' $b
+    wLog "     Ищи Event ID 501 (Ntfs/Operational) и ID 3079 (Application)." 'White' $b
+    wLog "  6. Энтропия файла (0..8):" 'Yellow' $b
+    wLog "     < 6.0 = норма; > 7.3 на неподписанном .exe/.dll = вероятно пакер (Themida/VMProtect)." 'White' $b
+}
+
+# ==================== СОЗДАНИЕ АДАПТИВНОГО ОКНА GUI ====================
+$wa = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+$initW = [math]::Min(1160, [math]::Max(860, $wa.Width - 40))
+$initH = [math]::Min(740, [math]::Max(560, $wa.Height - 40))
+
 $form = New-Object Windows.Forms.Form
-$form.Text = 'FEELZ.GG SS HUB — Панель проверки'
-$form.Size = New-Object Drawing.Size(1080, 700)
-$form.MinimumSize = New-Object Drawing.Size(980, 620)
+$form.Text = 'FEELZ.GG SS HUB  |  made by mevvryk'
+$form.Size = New-Object Drawing.Size($initW, $initH)
+$form.MinimumSize = New-Object Drawing.Size(820, 520)
 $form.StartPosition = [Windows.Forms.FormStartPosition]::CenterScreen
 $form.BackColor = $cBg
 $form.ForeColor = $cText
-$form.AutoScaleMode = [Windows.Forms.AutoScaleMode]::None
+$form.AutoScaleMode = [Windows.Forms.AutoScaleMode]::Font
 
-# Верхняя шапка
+# --- ВЕРХНЯЯ ШАПКА (АДАПТИВНАЯ) ---
 $pnlTop = New-Object Windows.Forms.Panel
 $pnlTop.Dock = [Windows.Forms.DockStyle]::Top
-$pnlTop.Height = 54
+$pnlTop.Height = 52
 $pnlTop.BackColor = $cSide
+$pnlTop.Padding = New-Object Windows.Forms.Padding(10, 0, 10, 0)
 [void]$form.Controls.Add($pnlTop)
+
+$flTopLeft = New-Object Windows.Forms.FlowLayoutPanel
+$flTopLeft.Dock = [Windows.Forms.DockStyle]::Left
+$flTopLeft.AutoSize = $true
+$flTopLeft.WrapContents = $false
+$flTopLeft.Padding = New-Object Windows.Forms.Padding(2, 13, 0, 0)
+[void]$pnlTop.Controls.Add($flTopLeft)
 
 $lblLogo = New-Object Windows.Forms.Label
 $lblLogo.Text = 'FEELZ.GG SS HUB'
 $lblLogo.Font = $fTitle
 $lblLogo.ForeColor = [Drawing.Color]::FromArgb(86, 204, 242)
-$lblLogo.Location = New-Object Drawing.Point(16, 15)
 $lblLogo.AutoSize = $true
-[void]$pnlTop.Controls.Add($lblLogo)
+$lblLogo.Margin = New-Object Windows.Forms.Padding(0, 0, 8, 0)
+[void]$flTopLeft.Controls.Add($lblLogo)
+
+$lblAuthor = New-Object Windows.Forms.Label
+$lblAuthor.Text = '(made by mevvryk)'
+$lblAuthor.Font = $fText
+$lblAuthor.ForeColor = $cMuted
+$lblAuthor.AutoSize = $true
+$lblAuthor.Margin = New-Object Windows.Forms.Padding(0, 3, 12, 0)
+[void]$flTopLeft.Controls.Add($lblAuthor)
 
 $lblAdm = New-Object Windows.Forms.Label
-$lblAdm.Text = if ($script:isAdm) { '● АДМИН' } else { '● БЕЗ АДМИНА (часть скрыта!)' }
+$lblAdm.Text = if ($script:isAdm) { '[АДМИН OK]' } else { '[НЕТ АДМИНА!]' }
 $lblAdm.Font = $fBtn
 $lblAdm.ForeColor = if ($script:isAdm) { [Drawing.Color]::FromArgb(72, 219, 130) } else { [Drawing.Color]::FromArgb(255, 95, 95) }
-$lblAdm.Location = New-Object Drawing.Point(195, 18)
 $lblAdm.AutoSize = $true
-[void]$pnlTop.Controls.Add($lblAdm)
+$lblAdm.Margin = New-Object Windows.Forms.Padding(0, 3, 0, 0)
+[void]$flTopLeft.Controls.Add($lblAdm)
+
+$flTopRight = New-Object Windows.Forms.FlowLayoutPanel
+$flTopRight.Dock = [Windows.Forms.DockStyle]::Right
+$flTopRight.AutoSize = $true
+$flTopRight.WrapContents = $false
+$flTopRight.FlowDirection = [Windows.Forms.FlowDirection]::RightToLeft
+$flTopRight.Padding = New-Object Windows.Forms.Padding(0, 8, 2, 0)
+[void]$pnlTop.Controls.Add($flTopRight)
+
+$btnClr = New-FlatBtn 'Очистить' 88 30 $cBtn
+$btnClr.Add_Click({ $script:rtbMain.Clear(); clearR })
+[void]$flTopRight.Controls.Add($btnClr)
+
+$btnCopy = New-FlatBtn 'Копировать лог' 118 30 $cBtn
+$btnCopy.Add_Click({ if ($script:rtbMain.Text) { [Windows.Forms.Clipboard]::SetText($script:rtbMain.Text) } })
+[void]$flTopRight.Controls.Add($btnCopy)
+
+$btnSite = New-FlatBtn 'ss.feelz.gg' 102 30 $cBlue
+$btnSite.Add_Click({ Open-Url 'https://ss.feelz.gg' })
+[void]$flTopRight.Controls.Add($btnSite)
+
+$cmbHrs = New-Object Windows.Forms.ComboBox
+$cmbHrs.Size = New-Object Drawing.Size(58, 26)
+$cmbHrs.DropDownStyle = [Windows.Forms.ComboBoxStyle]::DropDownList
+$cmbHrs.BackColor = $cCard; $cmbHrs.ForeColor = $cText; $cmbHrs.Font = $fBtn
+$cmbHrs.Margin = New-Object Windows.Forms.Padding(3, 5, 8, 0)
+@('2','6','12','24','48','72') | % { [void]$cmbHrs.Items.Add($_) }
+$cmbHrs.SelectedItem = '24'
+$cmbHrs.Add_SelectedIndexChanged({ $script:hrs = [int]$cmbHrs.SelectedItem })
+[void]$flTopRight.Controls.Add($cmbHrs)
 
 $lblPer = New-Object Windows.Forms.Label
 $lblPer.Text = 'Период (ч):'
 $lblPer.Font = $fText
 $lblPer.ForeColor = $cMuted
-$lblPer.Location = New-Object Drawing.Point(495, 18)
 $lblPer.AutoSize = $true
-[void]$pnlTop.Controls.Add($lblPer)
+$lblPer.Margin = New-Object Windows.Forms.Padding(0, 8, 2, 0)
+[void]$flTopRight.Controls.Add($lblPer)
 
-$cmbHrs = New-Object Windows.Forms.ComboBox
-$cmbHrs.Location = New-Object Drawing.Point(575, 14)
-$cmbHrs.Size = New-Object Drawing.Size(65, 26)
-$cmbHrs.DropDownStyle = [Windows.Forms.ComboBoxStyle]::DropDownList
-$cmbHrs.BackColor = $cCard; $cmbHrs.ForeColor = $cText; $cmbHrs.Font = $fBtn
-@('2','6','12','24','48','72') | % { [void]$cmbHrs.Items.Add($_) }
-$cmbHrs.SelectedItem = '24'
-$cmbHrs.Add_SelectedIndexChanged({ $script:hrs = [int]$cmbHrs.SelectedItem })
-[void]$pnlTop.Controls.Add($cmbHrs)
-
-$btnSite = New-FlatBtn '🌐 ss.feelz.gg' 655 11 130 32 $cBlue
-$btnSite.Add_Click({ Open-Url 'https://ss.feelz.gg' })
-[void]$pnlTop.Controls.Add($btnSite)
-
-$btnCopy = New-FlatBtn 'Копировать лог' 795 11 130 32 $cBtn
-$btnCopy.Add_Click({ if ($script:rtbMain.Text) { [Windows.Forms.Clipboard]::SetText($script:rtbMain.Text) } })
-[void]$pnlTop.Controls.Add($btnCopy)
-
-$btnClr = New-FlatBtn 'Очистить' 935 11 110 32 $cBtn
-$btnClr.Add_Click({ $script:rtbMain.Clear(); clearR })
-[void]$pnlTop.Controls.Add($btnClr)
-
-# Левое меню категорий
+# --- ЛЕВОЕ МЕНЮ ---
 $pnlSide = New-Object Windows.Forms.Panel
 $pnlSide.Dock = [Windows.Forms.DockStyle]::Left
-$pnlSide.Width = 215
+$pnlSide.Width = 198
 $pnlSide.BackColor = $cSide
 [void]$form.Controls.Add($pnlSide)
 
-# Основной контейнер вкладок
+$pnlSideFoot = New-Object Windows.Forms.Panel
+$pnlSideFoot.Dock = [Windows.Forms.DockStyle]::Bottom
+$pnlSideFoot.Height = 112
+$pnlSideFoot.Padding = New-Object Windows.Forms.Padding(12, 6, 8, 8)
+[void]$pnlSide.Controls.Add($pnlSideFoot)
+
+$lblSideHint = New-Object Windows.Forms.Label
+$lblSideHint.Dock = [Windows.Forms.DockStyle]::Fill
+$lblSideHint.Text = "Feelz.GG п. 2.1:`r`nЧиты/макросы/пакеты`r`nБан: 30д -> навсегда`r`n`r`nmade by mevvryk"
+$lblSideHint.Font = New-Object Drawing.Font('Segoe UI', 8.2)
+$lblSideHint.ForeColor = $cMuted
+[void]$pnlSideFoot.Controls.Add($lblSideHint)
+
+$flNav = New-Object Windows.Forms.FlowLayoutPanel
+$flNav.Dock = [Windows.Forms.DockStyle]::Fill
+$flNav.FlowDirection = [Windows.Forms.FlowDirection]::TopDown
+$flNav.WrapContents = $false
+$flNav.AutoScroll = $true
+$flNav.Padding = New-Object Windows.Forms.Padding(8, 10, 8, 6)
+[void]$pnlSide.Controls.Add($flNav)
+$flNav.BringToFront()
+
+# --- ОСНОВНОЙ КОНТЕЙНЕР ---
 $pnlBody = New-Object Windows.Forms.Panel
 $pnlBody.Dock = [Windows.Forms.DockStyle]::Fill
 $pnlBody.BackColor = $cBg
@@ -1010,245 +1248,447 @@ $pnlBody.BringToFront()
 
 $script:pages = @{}
 $script:navBtns = @()
+$script:toolPages = @()
+
+function Resize-ToolPage($pg) {
+    if (-not $pg) { return }
+    $w = [math]::Max(460, $pg.ClientSize.Width - 30)
+    $pg.SuspendLayout()
+    foreach ($c in $pg.Controls) { $c.Width = $w }
+    $pg.ResumeLayout()
+}
 
 function Switch-Page([string]$key) {
     foreach ($k in $script:pages.Keys) { $script:pages[$k].Visible = ($k -eq $key) }
     foreach ($nb in $script:navBtns) {
-        if ($nb.Tag -eq $key) { $nb.BackColor = $cBlue } else { $nb.BackColor = $cSide }
+        $nb.BackColor = if ($nb.Tag -eq $key) { $cBlue } else { $cSide }
     }
+    if ($script:toolPages -contains $script:pages[$key]) { Resize-ToolPage $script:pages[$key] }
 }
 
 $navItems = @(
-    @{ K='main';  T='  ▶  Основной чек' },
-    @{ K='mouse'; T='  🖱  Мыши и Макросы' },
-    @{ K='ps_mc'; T='  📂  Скрипты: MC / BAM' },
-    @{ K='ps_sy'; T='  📂  Скрипты: Система' },
-    @{ K='dl';    T='  ⬇  Утилиты (Скачать)' }
+    @{ K='main';  T='[1] Основной чек' },
+    @{ K='si';    T='[2] System Informer' },
+    @{ K='usn';   T='[3] Файлы / USN / DiE' },
+    @{ K='mouse'; T='[4] Мыши и Макросы' },
+    @{ K='ps';    T='[5] Скрипты (PS1)' },
+    @{ K='dl';    T='[6] Утилиты (Скачать)' }
 )
-$ny = 16
 foreach ($ni in $navItems) {
-    $nb = New-FlatBtn $ni.T 10 $ny 195 40 $cSide
+    $nb = New-FlatBtn $ni.T 180 38 $cSide
     $nb.TextAlign = [Drawing.ContentAlignment]::MiddleLeft
+    $nb.Padding = New-Object Windows.Forms.Padding(6, 0, 0, 0)
     $nb.Tag = $ni.K
     $nb.Add_Click({ Switch-Page $this.Tag })
-    [void]$pnlSide.Controls.Add($nb)
+    [void]$flNav.Controls.Add($nb)
     $script:navBtns += $nb
-    $ny += 46
 }
 
-$lblSideHint = New-Object Windows.Forms.Label
-$lblSideHint.Text = "Feelz.GG п. 2.1:`r`nЧиты, автокликеры,`r`nмакросы, пакеты:`r`n30д -> навсегда.`r`n`r`nп. 2.4 Обход бана:`r`n30д -> навсегда."
-$lblSideHint.Font = New-Object Drawing.Font('Segoe UI', 8.2)
-$lblSideHint.ForeColor = $cMuted
-$lblSideHint.Location = New-Object Drawing.Point(16, 480)
-$lblSideHint.Size = New-Object Drawing.Size(185, 140)
-[void]$pnlSide.Controls.Add($lblSideHint)
-
-# ---------- СТРАНИЦА 1: ОСНОВНОЙ ЧЕК ----------
+# ==================== [1] ОСНОВНОЙ ЧЕК ====================
 $pgMain = New-Object Windows.Forms.Panel
 $pgMain.Dock = [Windows.Forms.DockStyle]::Fill
-$pgMain.Padding = New-Object Windows.Forms.Padding(12)
+$pgMain.Padding = New-Object Windows.Forms.Padding(10)
 [void]$pnlBody.Controls.Add($pgMain)
 $script:pages['main'] = $pgMain
 
-$pnlMainTop = New-Object Windows.Forms.Panel
-$pnlMainTop.Dock = [Windows.Forms.DockStyle]::Top
-$pnlMainTop.Height = 92
-[void]$pgMain.Controls.Add($pnlMainTop)
+$flMainTop = New-Object Windows.Forms.FlowLayoutPanel
+$flMainTop.Dock = [Windows.Forms.DockStyle]::Top
+$flMainTop.AutoSize = $true
+$flMainTop.AutoSizeMode = [Windows.Forms.AutoSizeMode]::GrowAndShrink
+$flMainTop.WrapContents = $true
+$flMainTop.Padding = New-Object Windows.Forms.Padding(0, 0, 0, 6)
+[void]$pgMain.Controls.Add($flMainTop)
 
-$btnAll = New-FlatBtn '▶ ПОЛНЫЙ ЧЕК (1-4 + МЫШИ + ОТЧЁТ)' 0 0 320 38 $cGreen
+$btnAll = New-FlatBtn 'ПОЛНЫЙ ЧЕК (1-4 + МЫШИ + ОТЧЁТ)' 270 34 $cGreen
 $btnAll.Add_Click({ clearR; $script:rtbMain.Clear(); f1; f2; f3; f4; fMouse; fRep })
-[void]$pnlMainTop.Controls.Add($btnAll)
+[void]$flMainTop.Controls.Add($btnAll)
+
+$b1 = New-FlatBtn '[1] MC + Modrinth' 135 34 $cBtn; $b1.Add_Click({ f1 }); [void]$flMainTop.Controls.Add($b1)
+$b2 = New-FlatBtn '[2] Файлы/Prefetch' 142 34 $cBtn; $b2.Add_Click({ f2 }); [void]$flMainTop.Controls.Add($b2)
+$b3 = New-FlatBtn '[3] BAM / Реестр' 132 34 $cBtn; $b3.Add_Click({ f3 }); [void]$flMainTop.Controls.Add($b3)
+$b4 = New-FlatBtn '[4] 12 Служб/Система' 155 34 $cBtn; $b4.Add_Click({ f4 }); [void]$flMainTop.Controls.Add($b4)
+$bR = New-FlatBtn '[R] Отчёт' 90 34 $cBlue; $bR.Add_Click({ fRep }); [void]$flMainTop.Controls.Add($bR)
 
 $script:chkOpenMods = New-Object Windows.Forms.CheckBox
-$script:chkOpenMods.Text = 'Авто-открывать папку mods'
+$script:chkOpenMods.Text = 'Авто-открывать mods'
 $script:chkOpenMods.Checked = $true
 $script:chkOpenMods.ForeColor = $cMuted
 $script:chkOpenMods.Font = $fText
-$script:chkOpenMods.Location = New-Object Drawing.Point(335, 9)
 $script:chkOpenMods.AutoSize = $true
-[void]$pnlMainTop.Controls.Add($script:chkOpenMods)
-
-$b1 = New-FlatBtn '[1] MC + Modrinth' 0 46 155 34 $cBtn; $b1.Add_Click({ f1 }); [void]$pnlMainTop.Controls.Add($b1)
-$b2 = New-FlatBtn '[2] Файлы/Prefetch' 162 46 160 34 $cBtn; $b2.Add_Click({ f2 }); [void]$pnlMainTop.Controls.Add($b2)
-$b3 = New-FlatBtn '[3] BAM / Реестр' 329 46 150 34 $cBtn; $b3.Add_Click({ f3 }); [void]$pnlMainTop.Controls.Add($b3)
-$b4 = New-FlatBtn '[4] 12 Служб/Система' 486 46 175 34 $cBtn; $b4.Add_Click({ f4 }); [void]$pnlMainTop.Controls.Add($b4)
-$bR = New-FlatBtn '[R] Итоговый отчёт' 668 46 155 34 $cBlue; $bR.Add_Click({ fRep }); [void]$pnlMainTop.Controls.Add($bR)
+$script:chkOpenMods.Margin = New-Object Windows.Forms.Padding(8, 10, 0, 0)
+[void]$flMainTop.Controls.Add($script:chkOpenMods)
 
 $script:rtbMain = New-Object Windows.Forms.RichTextBox
 $script:rtbMain.Dock = [Windows.Forms.DockStyle]::Fill
-$script:rtbMain.BackColor = $cTerm
-$script:rtbMain.ForeColor = $cText
-$script:rtbMain.Font = $fMono
-$script:rtbMain.ReadOnly = $true
-$script:rtbMain.BorderStyle = [Windows.Forms.BorderStyle]::None
-$script:rtbMain.WordWrap = $false
+$script:rtbMain.BackColor = $cTerm; $script:rtbMain.ForeColor = $cText; $script:rtbMain.Font = $fMono
+$script:rtbMain.ReadOnly = $true; $script:rtbMain.BorderStyle = [Windows.Forms.BorderStyle]::None; $script:rtbMain.WordWrap = $false
 [void]$pgMain.Controls.Add($script:rtbMain)
 $script:rtbMain.BringToFront()
 
-# ---------- СТРАНИЦА 2: МЫШИ И МАКРОСЫ ----------
+# ==================== [2] SYSTEM INFORMER ====================
+$pgSI = New-Object Windows.Forms.Panel
+$pgSI.Dock = [Windows.Forms.DockStyle]::Fill
+$pgSI.Padding = New-Object Windows.Forms.Padding(10)
+$pgSI.Visible = $false
+[void]$pnlBody.Controls.Add($pgSI)
+$script:pages['si'] = $pgSI
+
+$flSITop = New-Object Windows.Forms.FlowLayoutPanel
+$flSITop.Dock = [Windows.Forms.DockStyle]::Top
+$flSITop.AutoSize = $true
+$flSITop.AutoSizeMode = [Windows.Forms.AutoSizeMode]::GrowAndShrink
+$flSITop.WrapContents = $true
+$flSITop.Padding = New-Object Windows.Forms.Padding(0, 0, 0, 6)
+[void]$pgSI.Controls.Add($flSITop)
+
+$bSiDl = New-FlatBtn '[DL] SI Canary' 115 32 $cTeal; $bSiDl.Add_Click({ Open-Url 'https://systeminformer.sourceforge.io/canary' }); [void]$flSITop.Controls.Add($bSiDl)
+$bSiRec = New-FlatBtn 'Relative Start + Logon' 160 32 $cGreen; $bSiRec.Add_Click({ $script:rtbSI.Clear(); fSI-RecentStart }); [void]$flSITop.Controls.Add($bSiRec)
+$bSiUns = New-FlatBtn 'Неподписанные процессы' 175 32 $cBlue; $bSiUns.Add_Click({ $script:rtbSI.Clear(); fSI-UnsignedProcs }); [void]$flSITop.Controls.Add($bSiUns)
+$bSiDns = New-FlatBtn 'DNS-кэш (Dnscache)' 150 32 $cBlue; $bSiDns.Add_Click({ $script:rtbSI.Clear(); fSI-DnsCache }); [void]$flSITop.Controls.Add($bSiDns)
+$bSiAds = New-FlatBtn 'SmartScreen ADS / TH*.tmp' 185 32 $cBtn; $bSiAds.Add_Click({ $script:rtbSI.Clear(); fSI-SmartAndHollow }); [void]$flSITop.Controls.Add($bSiAds)
+
+$tblSI = New-Object Windows.Forms.TableLayoutPanel
+$tblSI.Dock = [Windows.Forms.DockStyle]::Fill
+$tblSI.ColumnCount = 1; $tblSI.RowCount = 2
+[void]$tblSI.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle([Windows.Forms.SizeType]::Percent, 100)))
+[void]$tblSI.RowStyles.Add((New-Object Windows.Forms.RowStyle([Windows.Forms.SizeType]::Percent, 58)))
+[void]$tblSI.RowStyles.Add((New-Object Windows.Forms.RowStyle([Windows.Forms.SizeType]::Percent, 42)))
+[void]$pgSI.Controls.Add($tblSI)
+$tblSI.BringToFront()
+
+$tblSITop = New-Object Windows.Forms.TableLayoutPanel
+$tblSITop.Dock = [Windows.Forms.DockStyle]::Fill
+$tblSITop.ColumnCount = 2; $tblSITop.RowCount = 1
+[void]$tblSITop.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle([Windows.Forms.SizeType]::Absolute, 210)))
+[void]$tblSITop.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle([Windows.Forms.SizeType]::Percent, 100)))
+[void]$tblSITop.RowStyles.Add((New-Object Windows.Forms.RowStyle([Windows.Forms.SizeType]::Percent, 100)))
+[void]$tblSI.Controls.Add($tblSITop, 0, 0)
+
+$lbSI = New-Object Windows.Forms.ListBox
+$lbSI.Dock = [Windows.Forms.DockStyle]::Fill
+$lbSI.BackColor = $cCard; $lbSI.ForeColor = $cText; $lbSI.Font = $fText
+$lbSI.BorderStyle = [Windows.Forms.BorderStyle]::None
+$lbSI.IntegralHeight = $false
+[void]$tblSITop.Controls.Add($lbSI, 0, 0)
+
+$pnlSIDet = New-Object Windows.Forms.Panel
+$pnlSIDet.Dock = [Windows.Forms.DockStyle]::Fill
+$pnlSIDet.BackColor = $cCard
+$pnlSIDet.Padding = New-Object Windows.Forms.Padding(10)
+[void]$tblSITop.Controls.Add($pnlSIDet, 1, 0)
+
+$script:flSIFilters = New-Object Windows.Forms.FlowLayoutPanel
+$script:flSIFilters.Dock = [Windows.Forms.DockStyle]::Bottom
+$script:flSIFilters.Height = 115
+$script:flSIFilters.AutoScroll = $true
+$script:flSIFilters.BackColor = $cSide
+$script:flSIFilters.Padding = New-Object Windows.Forms.Padding(4)
+[void]$pnlSIDet.Controls.Add($script:flSIFilters)
+
+$script:txtSIDesc = New-Object Windows.Forms.TextBox
+$script:txtSIDesc.Dock = [Windows.Forms.DockStyle]::Fill
+$script:txtSIDesc.Multiline = $true; $script:txtSIDesc.ReadOnly = $true; $script:txtSIDesc.ScrollBars = [Windows.Forms.ScrollBars]::Vertical
+$script:txtSIDesc.BackColor = $cCard; $script:txtSIDesc.ForeColor = $cText; $script:txtSIDesc.Font = $fText
+$script:txtSIDesc.BorderStyle = [Windows.Forms.BorderStyle]::None
+[void]$pnlSIDet.Controls.Add($script:txtSIDesc)
+$script:txtSIDesc.BringToFront()
+
+$script:rtbSI = New-Object Windows.Forms.RichTextBox
+$script:rtbSI.Dock = [Windows.Forms.DockStyle]::Fill
+$script:rtbSI.BackColor = $cTerm; $script:rtbSI.ForeColor = $cText; $script:rtbSI.Font = $fMono
+$script:rtbSI.ReadOnly = $true; $script:rtbSI.BorderStyle = [Windows.Forms.BorderStyle]::None; $script:rtbSI.WordWrap = $false
+[void]$tblSI.Controls.Add($script:rtbSI, 0, 1)
+
+$script:siData = @(
+    @{ Name='00. Базовая настройка SI'; Desc="ВСЕГДА используй System Informer Canary (кнопка '[DL] SI Canary' сверху).`r`n1) Запусти от имени администратора.`r`n2) Options -> General -> включи галочку 'Enable Kernel-Mode Driver' (без драйвера csrss и защищённые службы не откроются).`r`n3) Для дампа строк: двойной клик по процессу -> Memory -> Options -> Strings:`r`n   Minimum length: 5 | Галочки: Extended Unicode + Mapped -> OK.`r`n4) Чтобы видеть недавно перезапущенные службы: ПКМ по заголовкам столбцов -> Choose columns -> Relative start time."; Filters=@() },
+    @{ Name='01. MsMpEng (Defender)'; Desc="Ядро Windows Defender. В памяти часто остаются команды, выполненные через CMD/PowerShell (например, чистка USN, остановка служб, удаление теневых копий). Всегда сверяй с контекстом — легитимные действия AV тоже попадают сюда."; Filters=@(
+        @{L='Contains: " "'; V='" "'}, @{L='Contains: deletejournal'; V='fsutil usn deletejournal /d c:'}, @{L='Contains: createjournal'; V='fsutil usn createjournal'}, @{L='Contains: cmd.exe /C'; V='cmd.exe /C'}, @{L='Contains: sc stop'; V='sc stop'}, @{L='Contains: reg delete'; V='reg delete'}, @{L='Contains: vssadmin'; V='vssadmin delete shadows'}, @{L='Contains: java -jar'; V='java -jar'}, @{L='Contains: wmic'; V='wmic'}, @{L='Contains: assign letter'; V='assign letter'}
+    )},
+    @{ Name='02. csrss.exe (2 процесса)'; Desc="Критическая подсистема Windows. Требует прав админа и Kernel-Mode Driver.`r`nВ системе обычно ДВА csrss.exe:`r`n- Меньше Private Bytes -> лучше для поиска запущенных .exe.`r`n- Больше Private Bytes -> лучше для инжектнутых .dll и файлов с подменённым расширением.`r`nДля авторазбора: скопируй результаты Regex .exe в paths.txt и прогони через Spokwn PathsParser (вкладка Утилиты)."; Filters=@(
+        @{L='Regex: пути .exe'; V='^[A-Z]:\\.+\.exe$'}, @{L='Regex: пути .dll'; V='^[A-Z]:\\.+\.dll$'}, @{L='Regex: любые пути/подмена'; V='^(?:\\\\|\\\?\\)?[A-Za-z]:\\.+$'}
+    )},
+    @{ Name='03. PcaSvc'; Desc="Служба совместимости программ (дополняет explorer.exe). Хранит пути запусков в формате HardDiskVolume (разные номера = разные диски/флешки) и расширенные трейсы."; Filters=@(
+        @{L='Contains: HardDiskVolume'; V='HardDiskVolume'}, @{L='Contains: Trace,'; V='Trace,'}, @{L='Regex: Hollowing TH*.tmp'; V='^TH[a-zA-Z0-9]{4}\.tmp$'}
+    )},
+    @{ Name='04. DPS'; Desc="Diagnostic Policy Service. Хранит даты компиляции .exe (маркер !!), файлы с контрольной суммой !0! и изменённые/отсутствующие расширения. Если у одного имени файла две разные даты компиляции — была подмена."; Filters=@(
+        @{L='Contains: !0!'; V='!0!'}, @{L='Contains: !!'; V='!!'}, @{L='Contains: harddiskvolume'; V='\device\harddiskvolume'}, @{L='Regex: не-.exe (!!)'; V='^!![A-Z]((?!Exe).)*$'}, @{L='Regex: подмена + дата'; V='^!!((?!\.exe).)*\d{4}(\/\d{2}){2}(:\d{2}){3}!([0-9a-f]{4,8}|0)!'}, @{L='Regex: TH*.tmp'; V='^TH[a-zA-Z0-9]{4}\.tmp$'}
+    )},
+    @{ Name='05. Schedule (Планировщик)'; Desc="Служба планировщика заданий (Task Scheduler Engine). В строках видны команды запуска задач и PowerShell-загрузчики (iwr / Invoke-Web), используемые для обходов."; Filters=@(
+        @{L='Contains: <Command>'; V='<Command>'}, @{L='Contains: <Arguments>'; V='<Arguments>'}, @{L='Contains: iwr'; V='iwr'}, @{L='Contains: Invoke-Web'; V='Invoke-Web'}
+    )},
+    @{ Name='06. EventLog'; Desc="Служба журналов событий. В памяти могут оставаться команды PowerShell, fileless-обходы через .NET Reflection и полные пути файлов."; Filters=@(
+        @{L='Contains: iwr'; V='iwr'}, @{L='Contains: Invoke-Web'; V='Invoke-Web'}, @{L='Contains: Command'; V='Command'}, @{L='Contains: Reflection'; V='[System.Reflection.Assembly]'}, @{L='Regex: полные пути'; V='^([a-zA-Z]:\\.+)\\?$'}
+    )},
+    @{ Name='07. CDPUserSvc'; Desc="Служба активности пользователя (связана с ActivitiesCache.db). Показывает запуски, displayText, activationUri и маскировку под .com."; Filters=@(
+        @{L='Contains: " "'; V='" "'}, @{L='Contains: displayText'; V='displayText'}, @{L='Contains: activationUri'; V='"activationUri"'}, @{L='Contains: x_exe_path'; V='x_exe_path'}, @{L='Regex: displaytext не Exe'; V='^{"displaytext"(?![Exe]).*}$'}, @{L='Regex: TH*.tmp'; V='^TH[a-zA-Z0-9]{4}\.tmp$'}
+    )},
+    @{ Name='08. ClipboardSvc (cbdhsvc)'; Desc="Служба журнала буфера обмена Win+V (в svchost с именем cbdhsvc_xxxxx). Строки остаются в памяти даже после кнопки 'Очистить' до перезапуска службы."; Filters=@(
+        @{L='Contains: " "'; V='" "'}, @{L='Contains: Reflection'; V='[System.Reflection.Assembly]'}, @{L='Contains: iwr'; V='iwr'}, @{L='Contains: Invoke-Web'; V='Invoke-Web'}
+    )},
+    @{ Name='09. TextInputHost.exe'; Desc="Процесс панели ввода и окна Win+V. В памяти могут оставаться скопированные команды, ссылки и следы fileless-запусков."; Filters=@(
+        @{L='Contains: " "'; V='" "'}, @{L='Contains: Reflection'; V='[System.Reflection.Assembly]'}, @{L='Contains: iwr'; V='iwr'}, @{L='Regex: полные пути'; V='^([a-zA-Z]:\\.+)\\?$'}
+    )},
+    @{ Name='10. Memory Compression'; Desc="Системный процесс сжатия неактивных страниц ОЗУ. Иногда сохраняет следы команд инжекта и .NET-рефлексии."; Filters=@(
+        @{L='Contains: " "'; V='" "'}, @{L='Contains: Reflection'; V='[System.Reflection.Assembly]'}
+    )},
+    @{ Name='11. DiagTrack'; Desc="Служба диагностики. Логирует пути исполняемых файлов с момента старта ПК в формате \device\harddiskvolume. Полезна для поиска файлов с подменённым расширением."; Filters=@(
+        @{L='Contains: harddiskvolume'; V='\device\harddiskvolume'}, @{L='Contains: iwr'; V='iwr'}, @{L='Contains: Reflection'; V='[System.Reflection.Assembly]'}, @{L='Regex: не .exe/.dll'; V='^\\device\\harddiskvolume((?![Exe|dll]).)*$'}
+    )},
+    @{ Name='12. Registry'; Desc="Процесс ядра для хранения ульев реестра в памяти. Показывает открытые пути file:///, следы MuiCache (sign.media), команды PS и TH*.tmp."; Filters=@(
+        @{L='Contains: file:///'; V='file:///'}, @{L='Contains: sign.media'; V='sign.media'}, @{L='Contains: iwr'; V='iwr'}, @{L='Contains: Reflection'; V='[System.Reflection.Assembly]'}, @{L='Regex: TH*.tmp'; V='^TH[a-zA-Z0-9]{4}\.tmp$'}
+    )},
+    @{ Name='13. SearchIndexer.exe'; Desc="Служба индексации. Содержит пути к проиндексированным файлам, логи транзакций удаления/переименования (Transaction) и пути к DLL. Помни: индексация сама по себе не доказывает запуск."; Filters=@(
+        @{L='Contains: file:///'; V='file:///'}, @{L='Contains: Transaction'; V='Transaction'}, @{L='Contains: Reflection'; V='[System.Reflection.Assembly]'}, @{L='Regex: пути .dll'; V='^[A-Z]:\\.*\.dll$'}, @{L='Regex: все пути'; V='^([a-zA-Z]:\\.*)$'}, @{L='Regex: TH*.tmp'; V='^TH[a-zA-Z0-9]{4}\.tmp$'}
+    )},
+    @{ Name='14. explorer.exe'; Desc="Оболочка Windows — самый большой источник путей. Смотри pcaclient (запуски), Visited: (архивы), file:/// и внешние диски (не C:)."; Filters=@(
+        @{L='Contains: pcaclient'; V='pcaclient'}, @{L='Contains: Visited:'; V='Visited:'}, @{L='Contains: file:///'; V='file:///'}, @{L='Contains: displayText'; V='displayText'}, @{L='Regex: диски не C:'; V='^(?!C:)[A-Z]:\\.+'}, @{L='Regex: TH*.tmp'; V='^TH[a-zA-Z0-9]{4}\.tmp$'}
+    )},
+    @{ Name='15. BFE / mpssvc / Radeon'; Desc="BFE (Base Filtering Engine), mpssvc (Defender Firewall) и RadeonSoftware (только AMD). Показывают приложения, которые запрашивали сетевой доступ через брандмауэр."; Filters=@(
+        @{L='Regex: TCP/UDP Query'; V='^TCP|UDP Query user'}
+    )},
+    @{ Name='16. Dnscache'; Desc="Кэш DNS-запросов (какие сайты открывались с ПК, например домены читов). Можно также нажать кнопку 'DNS-кэш (Dnscache)' сверху для мгновенного вывода без дампа."; Filters=@(
+        @{L='Contains: .gg'; V='.gg'}, @{L='Contains: .xyz'; V='.xyz'}, @{L='Contains: .in'; V='.in'}, @{L='Contains: .cc'; V='.cc'}
+    )},
+    @{ Name='17. Appinfo / sihost / smartscreen'; Desc="- Appinfo: программы, запущенные от админа (подменённые расширения не показывает). Фильтр: C:\ и .exe.`r`n- sihost: генерация уведомлений SmartScreen (фильтр n: и .exe).`r`n- smartscreen: срабатывания на подозрительные файлы (Warn / ADS SmartScreen=anaheim). Фильтры: scenarios, appcontrol."; Filters=@(
+        @{L='Appinfo: C:\'; V='C:\'}, @{L='sihost: n:'; V='n:'}, @{L='smartscreen: scenarios'; V='scenarios'}, @{L='smartscreen: appcontrol'; V='appcontrol'}
+    )},
+    @{ Name='18. taskhostw (CacheTask)'; Desc="Хранит просмотренные не-.exe/.dll файлы. Важно дампить именно тот процесс taskhostw.exe, у которого в описании/командной строке указан CacheTask."; Filters=@(
+        @{L='Contains: @file'; V='@file'}, @{L='Contains: Visited:'; V='Visited:'}
+    )},
+    @{ Name='19. NTFS Reparse / Live Dump / Unloaded DLL'; Desc="Дополнительные инструменты внутри System Informer:`r`n1) NTFS Reparse Points / Object Identifiers: Tools -> System -> NTFS Reparse Points (или Object Identifiers). Видно существовавшие/скачанные файлы. Ограничение: китайские иероглифы могут не отображаться.`r`n2) Kernel Live Dump: Tools -> Create live dump -> галочки 1, 4, 5 -> разбирать через Spokwn KernelDumpAnalyzer или MarsPixel.`r`n3) Logon Time: вкладка Users -> текущий юзер -> Properties (точнее Диспетчера задач).`r`n4) Inspect executable file: Tools -> Inspect executable file (как DiE — строки и импорты без запуска).`r`n5) Unloaded DLLs: ПКМ по процессу игры -> Miscellaneous -> Unloaded modules (выгруженные после инжекта DLL)."; Filters=@() }
+)
+foreach ($sd in $script:siData) { [void]$lbSI.Items.Add($sd.Name) }
+$lbSI.Add_SelectedIndexChanged({
+    $idx = $lbSI.SelectedIndex
+    if ($idx -lt 0) { return }
+    $item = $script:siData[$idx]
+    $script:txtSIDesc.Text = $item.Desc
+    $script:flSIFilters.Controls.Clear()
+    if ($item.Filters.Count -eq 0) {
+        $l = New-Object Windows.Forms.Label; $l.Text = 'Для этого раздела фильтры не требуются (используй инструкцию выше).'; $l.ForeColor = $cMuted; $l.Font = $fText; $l.AutoSize = $true; $l.Margin = New-Object Windows.Forms.Padding(4)
+        [void]$script:flSIFilters.Controls.Add($l)
+    } else {
+        $lh = New-Object Windows.Forms.Label; $lh.Text = 'Нажми для копирования фильтра в буфер:'; $lh.ForeColor = [Drawing.Color]::FromArgb(86,204,242); $lh.Font = $fBtn; $lh.AutoSize = $true; $lh.Margin = New-Object Windows.Forms.Padding(4, 3, 12, 3)
+        [void]$script:flSIFilters.Controls.Add($lh)
+        foreach ($fl in $item.Filters) {
+            $fb = New-FlatBtn $fl.L 175 26 $cBtn
+            $fb.Font = New-Object Drawing.Font('Segoe UI', 8.2, [Drawing.FontStyle]::Bold)
+            $fb.Tag = $fl.V
+            $fb.Add_Click({
+                [Windows.Forms.Clipboard]::SetText([string]$this.Tag)
+                wLog ("[БУФЕР] Скопирован фильтр: " + $this.Tag) 'Green' $script:rtbSI
+            })
+            [void]$script:flSIFilters.Controls.Add($fb)
+        }
+    }
+})
+$lbSI.SelectedIndex = 0
+
+# ==================== [3] ФАЙЛЫ / USN / DiE ====================
+$pgUsn = New-Object Windows.Forms.Panel
+$pgUsn.Dock = [Windows.Forms.DockStyle]::Fill
+$pgUsn.Padding = New-Object Windows.Forms.Padding(10)
+$pgUsn.Visible = $false
+[void]$pnlBody.Controls.Add($pgUsn)
+$script:pages['usn'] = $pgUsn
+
+$flUsnTop = New-Object Windows.Forms.FlowLayoutPanel
+$flUsnTop.Dock = [Windows.Forms.DockStyle]::Top
+$flUsnTop.AutoSize = $true
+$flUsnTop.AutoSizeMode = [Windows.Forms.AutoSizeMode]::GrowAndShrink
+$flUsnTop.WrapContents = $true
+$flUsnTop.Padding = New-Object Windows.Forms.Padding(0, 0, 0, 6)
+[void]$pgUsn.Controls.Add($flUsnTop)
+
+$bAna = New-FlatBtn 'Анализ файла (Энтропия / Mini-DiE)' 235 34 $cGreen; $bAna.Add_Click({ fAnalyzeFile }); [void]$flUsnTop.Controls.Add($bAna)
+$bUsn = New-FlatBtn 'Проверить USN / FAT32 / VSS' 205 34 $cBlue; $bUsn.Add_Click({ fCheckUsn }); [void]$flUsnTop.Controls.Add($bUsn)
+$bUGd = New-FlatBtn 'Шпаргалка USN / Энтропия' 185 34 $cBtn; $bUGd.Add_Click({ fUsnGuide }); [void]$flUsnTop.Controls.Add($bUGd)
+$bCpM1 = New-FlatBtn 'Копир: MFTECmd ($J)' 150 34 $cBtn; $bCpM1.Add_Click({ [Windows.Forms.Clipboard]::SetText('MFTECmd.exe -f "C:\$Extend\$UsnJrnl:$J" --csv .'); wLog '[БУФЕР] MFTECmd.exe -f "C:\$Extend\$UsnJrnl:$J" --csv .' 'Green' $script:rtbUsn }); [void]$flUsnTop.Controls.Add($bCpM1)
+$bCpM2 = New-FlatBtn 'Копир: MFTECmd (--vss)' 165 34 $cBtn; $bCpM2.Add_Click({ [Windows.Forms.Clipboard]::SetText('MFTECmd.exe -f "C:\$Extend\$UsnJrnl:$J" --vss --csv .'); wLog '[БУФЕР] MFTECmd.exe -f "C:\$Extend\$UsnJrnl:$J" --vss --csv .' 'Green' $script:rtbUsn }); [void]$flUsnTop.Controls.Add($bCpM2)
+$bCpTl = New-FlatBtn 'Копир: фильтр удал. папок' 180 34 $cBtn; $bCpTl.Add_Click({ $s = '[File Attributes] = ''Directory'' AND [Update Reasons] = ''FileDelete|Close'''; [Windows.Forms.Clipboard]::SetText($s); wLog "[БУФЕР] $s" 'Green' $script:rtbUsn }); [void]$flUsnTop.Controls.Add($bCpTl)
+
+$script:rtbUsn = New-Object Windows.Forms.RichTextBox
+$script:rtbUsn.Dock = [Windows.Forms.DockStyle]::Fill
+$script:rtbUsn.BackColor = $cTerm; $script:rtbUsn.ForeColor = $cText; $script:rtbUsn.Font = $fMono
+$script:rtbUsn.ReadOnly = $true; $script:rtbUsn.BorderStyle = [Windows.Forms.BorderStyle]::None; $script:rtbUsn.WordWrap = $false
+[void]$pgUsn.Controls.Add($script:rtbUsn)
+$script:rtbUsn.BringToFront()
+fUsnGuide
+
+# ==================== [4] МЫШИ И МАКРОСЫ ====================
 $pgMouse = New-Object Windows.Forms.Panel
 $pgMouse.Dock = [Windows.Forms.DockStyle]::Fill
-$pgMouse.Padding = New-Object Windows.Forms.Padding(12)
+$pgMouse.Padding = New-Object Windows.Forms.Padding(10)
 $pgMouse.Visible = $false
 [void]$pnlBody.Controls.Add($pgMouse)
 $script:pages['mouse'] = $pgMouse
 
-$pnlMTop = New-Object Windows.Forms.Panel
-$pnlMTop.Dock = [Windows.Forms.DockStyle]::Top
-$pnlMTop.Height = 46
-[void]$pgMouse.Controls.Add($pnlMTop)
+$flMTop = New-Object Windows.Forms.FlowLayoutPanel
+$flMTop.Dock = [Windows.Forms.DockStyle]::Top
+$flMTop.AutoSize = $true
+$flMTop.AutoSizeMode = [Windows.Forms.AutoSizeMode]::GrowAndShrink
+$flMTop.WrapContents = $true
+$flMTop.Padding = New-Object Windows.Forms.Padding(0, 0, 0, 4)
+[void]$pgMouse.Controls.Add($flMTop)
 
-$btnScanM = New-FlatBtn '▶ Сканировать ПО 17 брендов мышей' 0 2 280 36 $cGreen
+$btnScanM = New-FlatBtn 'Сканировать ПО 17 брендов мышей' 250 34 $cGreen
 $btnScanM.Add_Click({ $script:rtbMouse.Clear(); fMouse $script:rtbMouse })
-[void]$pnlMTop.Controls.Add($btnScanM)
+[void]$flMTop.Controls.Add($btnScanM)
 
-$btnAct = New-FlatBtn '📂 Папка ActivitiesCache.db (WxTCmd)' 292 2 275 36 $cTeal
+$btnAct = New-FlatBtn 'Папка ActivitiesCache.db (WxTCmd)' 245 34 $cTeal
 $btnAct.Add_Click({
     $cdp = "$env:LOCALAPPDATA\ConnectedDevicesPlatform"
     if ([IO.Directory]::Exists($cdp)) { Start-Process explorer.exe -ArgumentList "`"$cdp`"" }
     else { [Windows.Forms.MessageBox]::Show("Папка ConnectedDevicesPlatform не найдена", "FEELZ SS HUB") }
 })
-[void]$pnlMTop.Controls.Add($btnAct)
+[void]$flMTop.Controls.Add($btnAct)
 
 $script:pnlMouseBtns = New-Object Windows.Forms.FlowLayoutPanel
 $script:pnlMouseBtns.Dock = [Windows.Forms.DockStyle]::Top
-$script:pnlMouseBtns.Height = 42
+$script:pnlMouseBtns.Height = 40
 $script:pnlMouseBtns.AutoScroll = $true
 $script:pnlMouseBtns.BackColor = $cBg
 [void]$pgMouse.Controls.Add($script:pnlMouseBtns)
 
 $script:rtbMouse = New-Object Windows.Forms.RichTextBox
 $script:rtbMouse.Dock = [Windows.Forms.DockStyle]::Fill
-$script:rtbMouse.BackColor = $cTerm
-$script:rtbMouse.ForeColor = $cText
-$script:rtbMouse.Font = $fMono
-$script:rtbMouse.ReadOnly = $true
-$script:rtbMouse.BorderStyle = [Windows.Forms.BorderStyle]::None
-$script:rtbMouse.WordWrap = $false
+$script:rtbMouse.BackColor = $cTerm; $script:rtbMouse.ForeColor = $cText; $script:rtbMouse.Font = $fMono
+$script:rtbMouse.ReadOnly = $true; $script:rtbMouse.BorderStyle = [Windows.Forms.BorderStyle]::None; $script:rtbMouse.WordWrap = $false
 [void]$pgMouse.Controls.Add($script:rtbMouse)
 $script:rtbMouse.BringToFront()
 
-# Хелпер для создания вкладки со списком тулок (папки + кнопки + описание)
+# ==================== ХЕЛПЕР АДАПТИВНЫХ КАРТОЧЕК ====================
 function Add-ToolPage([string]$key, $sections) {
     $pg = New-Object Windows.Forms.FlowLayoutPanel
     $pg.Dock = [Windows.Forms.DockStyle]::Fill
     $pg.FlowDirection = [Windows.Forms.FlowDirection]::TopDown
     $pg.WrapContents = $false
     $pg.AutoScroll = $true
-    $pg.Padding = New-Object Windows.Forms.Padding(12)
+    $pg.Padding = New-Object Windows.Forms.Padding(10)
     $pg.Visible = $false
+    $pg.Add_SizeChanged({ Resize-ToolPage $this })
     [void]$pnlBody.Controls.Add($pg)
     $script:pages[$key] = $pg
+    $script:toolPages += $pg
     foreach ($sec in $sections) {
         $hl = New-Object Windows.Forms.Label
         $hl.Text = $sec.Header
         $hl.Font = $fSec
         $hl.ForeColor = [Drawing.Color]::FromArgb(86, 204, 242)
-        $hl.Size = New-Object Drawing.Size(800, 26)
+        $hl.Size = New-Object Drawing.Size(600, 24)
         $hl.Margin = New-Object Windows.Forms.Padding(2, 10, 0, 4)
         [void]$pg.Controls.Add($hl)
         foreach ($it in $sec.Items) {
             $card = New-Object Windows.Forms.Panel
-            $card.Size = New-Object Drawing.Size(810, 48)
+            $card.Size = New-Object Drawing.Size(600, 46)
             $card.BackColor = $cCard
+            $card.Padding = New-Object Windows.Forms.Padding(6)
             $card.Margin = New-Object Windows.Forms.Padding(2, 2, 2, 4)
             $col = if ($it.Col) { $it.Col } elseif ($it.Type -eq 'dl') { $cTeal } else { $cBlue }
-            $btnTxt = if ($it.Type -eq 'dl') { "⬇  $($it.Name)" } else { "▶  $($it.Name)" }
-            $b = New-FlatBtn $btnTxt 8 7 235 34 $col
+            $btnTxt = if ($it.Type -eq 'dl') { "[DL] $($it.Name)" } else { "[PS] $($it.Name)" }
+            $b = New-FlatBtn $btnTxt 215 34 $col
+            $b.Dock = [Windows.Forms.DockStyle]::Left
             $b.TextAlign = [Drawing.ContentAlignment]::MiddleLeft
+            $b.Padding = New-Object Windows.Forms.Padding(6, 0, 0, 0)
             $b.Tag = $it
-            if ($it.Type -eq 'dl') {
-                $b.Add_Click({ Open-Url $this.Tag.Url })
-            } else {
-                $b.Add_Click({ Run-RemotePs1 $this.Tag.Name $this.Tag.Url })
-            }
+            if ($it.Type -eq 'dl') { $b.Add_Click({ Open-Url $this.Tag.Url }) }
+            else { $b.Add_Click({ Run-RemotePs1 $this.Tag.Name $this.Tag.Url }) }
             [void]$card.Controls.Add($b)
             $dl = New-Object Windows.Forms.Label
             $dl.Text = $it.Desc
             $dl.Font = $fText
             $dl.ForeColor = $cText
-            $dl.Location = New-Object Drawing.Point(254, 6)
-            $dl.Size = New-Object Drawing.Size(546, 36)
+            $dl.Dock = [Windows.Forms.DockStyle]::Fill
+            $dl.Padding = New-Object Windows.Forms.Padding(10, 0, 4, 0)
             $dl.TextAlign = [Drawing.ContentAlignment]::MiddleLeft
             [void]$card.Controls.Add($dl)
+            $dl.BringToFront()
             [void]$pg.Controls.Add($card)
         }
     }
 }
 
-# ---------- СТРАНИЦА 3: СКРИПТЫ MC, МОДЫ, DOOMSDAY, BAM, PREFETCH ----------
-Add-ToolPage 'ps_mc' @(
-    @{ Header='📁  MINECRAFT, МОДЫ, JVM, АЛЬТЫ И DOOMSDAY'; Items=@(
+# ==================== [5] СКРИПТЫ (PS1) ====================
+Add-ToolPage 'ps' @(
+    @{ Header='[ПАПКА] MINECRAFT, МОДЫ, JVM, АЛЬТЫ И DOOMSDAY'; Items=@(
         @{ Type='ps'; Name='MeowModAnalyzer';      Url='https://raw.githubusercontent.com/MeowTonynoh/MeowModAnalyzer/main/MeowModAnalyzer.ps1'; Desc='Анализатор модов: проверяет .jar на подмену, хеши Modrinth, скрытые флаги и подозрительные классы.' },
-        @{ Type='ps'; Name='HabibiModAnalyzer';    Url='https://raw.githubusercontent.com/HadronCollision/PowershellScripts/refs/heads/main/HabibiModAnalyzer.ps1'; Desc='Второй популярный анализатор модов — удобно для перепроверки, если Meow пропустил редкий мод.' },
+        @{ Type='ps'; Name='HabibiModAnalyzer';    Url='https://raw.githubusercontent.com/HadronCollision/PowershellScripts/refs/heads/main/HabibiModAnalyzer.ps1'; Desc='Второй популярный анализатор модов — удобно для перепроверки редких модов.' },
         @{ Type='ps'; Name='JAR Parser';           Url='https://raw.githubusercontent.com/NoDiff-del/JARParser/refs/heads/main/JARParser.ps1'; Desc='Разбирает .jar файлы, достаёт внутренние классы, манифест и подозрительные совпадения.' },
-        @{ Type='ps'; Name='JVM Inspector';        Url='https://raw.githubusercontent.com/MeowTonynoh/Tonynoh-PS1/main/JVM-Inspector.ps1'; Desc='Инспектор Java Virtual Machine: смотрит аргументы запуска, флаги, пути и параметры живой JVM.' },
+        @{ Type='ps'; Name='JVM Inspector';        Url='https://raw.githubusercontent.com/MeowTonynoh/Tonynoh-PS1/main/JVM-Inspector.ps1'; Desc='Инспектор Java Virtual Machine: аргументы запуска, флаги, пути и параметры живой JVM.' },
         @{ Type='ps'; Name='Alt Detector (п.2.4)'; Url='https://raw.githubusercontent.com/Enr1c0o/Powershell-Scripts/refs/heads/main/Alt-Detector.ps1'; Desc='Ищет твинки/альт-аккаунты по файлам лаунчеров и логам (обход бана/мута по п. 2.4 Feelz.GG).' },
-        @{ Type='ps'; Name='DoomsDay (Improved)';  Url='https://raw.githubusercontent.com/zedoonvm1/powershell-scripts/refs/heads/main/DoomsDayDetector.ps1'; Desc='Улучшенный детектор Doomsday Client (от ZEMI/Zedoon) — проверять первым среди DD-поисковиков.' },
+        @{ Type='ps'; Name='DoomsDay (Improved)';  Url='https://raw.githubusercontent.com/zedoonvm1/powershell-scripts/refs/heads/main/DoomsDayDetector.ps1'; Desc='Улучшенный детектор Doomsday Client (Zedoon/ZEMI) — проверяй первым среди DD-скриптов.' },
         @{ Type='ps'; Name='DoomsDay (Lily)';      Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/DoomsdayFinder.ps1'; Desc='Альтернативный поиск следов Doomsday Client от Lily.' },
         @{ Type='ps'; Name='DoomsDay (l4rpsucks)'; Url='https://raw.githubusercontent.com/l4rpsucks/Scripts/refs/heads/main/dd-finder.ps1'; Desc='Классический скрипт поиска следов Doomsday Client.' }
     )},
-    @{ Header='📁  BAM, PREFETCH И ТОМА ДИСКОВ'; Items=@(
-        @{ Type='ps'; Name='RedLotus BAM';         Url='https://raw.githubusercontent.com/PureIntent/ScreenShare/main/RedLotusBam.ps1'; Desc='Продвинутый парсер BAM: показывает все запущенные .exe с временем, статусом удаления и подписью.' },
+    @{ Header='[ПАПКА] BAM, PREFETCH И ТОМА ДИСКОВ'; Items=@(
+        @{ Type='ps'; Name='RedLotus BAM';         Url='https://raw.githubusercontent.com/PureIntent/ScreenShare/main/RedLotusBam.ps1'; Desc='Продвинутый парсер BAM: все запущенные .exe с временем, статусом удаления и подписью.' },
         @{ Type='ps'; Name='Spokwn BAM';           Url='https://raw.githubusercontent.com/spokwn/powershells/refs/heads/main/bamparser.ps1'; Desc='Быстрый парсер BAM от Spokwn в отдельной таблице.' },
         @{ Type='ps'; Name='BAM Deleted Keys';     Url='https://raw.githubusercontent.com/Florinyoq/Screenshare/refs/heads/main/bam.ps1'; Desc='Проверяет следы удаления/подчистки ключей в ветке BAM.' },
-        @{ Type='ps'; Name='Prefetch Integrity';   Url='https://raw.githubusercontent.com/bacanoicua/Screenshare/main/RedLotusPrefetchIntegrityAnalyzer.ps1'; Desc='Проверяет целостность Prefetch: подмены, ReadOnly, выключенный SysMain и ручные чистки.' },
-        @{ Type='ps'; Name='HardDisk Conv (Lily)'; Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/HarddiskConverter.ps1'; Desc='Переводит пути вида \Device\HarddiskVolume3 из BAM/дампов в обычные буквы дисков (C:, D:, флешки).' },
+        @{ Type='ps'; Name='Prefetch Integrity';   Url='https://raw.githubusercontent.com/bacanoicua/Screenshare/main/RedLotusPrefetchIntegrityAnalyzer.ps1'; Desc='Целостность Prefetch: подмены, ReadOnly, выключенный SysMain и ручные чистки.' },
+        @{ Type='ps'; Name='HardDisk Conv (Lily)'; Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/HarddiskConverter.ps1'; Desc='Переводит \Device\HarddiskVolume3 из BAM/дампов в буквы дисков (C:, D:, флешки).' },
         @{ Type='ps'; Name='HardDisk Conv (RL)';   Url='https://raw.githubusercontent.com/bacanoicua/Screenshare/main/RedLotusHardDiskVolumeConverter.ps1'; Desc='Аналог конвертера HarddiskVolume от RedLotus.' }
-    )}
-)
-
-# ---------- СТРАНИЦА 4: СКРИПТЫ СИСТЕМА, ЗАДАЧИ, КОМБАЙНЫ ----------
-Add-ToolPage 'ps_sy' @(
-    @{ Header='📁  СИСТЕМА, ФАЙЛЫ, ПОДПИСИ И ПЛАНИРОВЩИК'; Items=@(
-        @{ Type='ps'; Name='Common Directories';   Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/CommonDirectories.ps1'; Desc='Проверяет типовые папки Windows, где игроки обычно прячут читы, инжекторы и конфиги.' },
-        @{ Type='ps'; Name='Streams (ADS)';        Url='https://raw.githubusercontent.com/spokwn/powershells/refs/heads/main/Streams.ps1'; Desc='Ищет альтернативные потоки NTFS (Zone.Identifier — откуда скачан файл, и скрытые ADS-потоки).' },
-        @{ Type='ps'; Name='Signatures';           Url='https://raw.githubusercontent.com/spokwn/powershells/refs/heads/main/signatures.ps1'; Desc='Массово проверяет цифровые подписи исполняемых файлов и подсвечивает неподписанные.' },
-        @{ Type='ps'; Name='Signed Sched. Tasks';  Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/Signed-Scheduled-Tasks'; Desc='Показывает задания планировщика Windows вместе с проверкой цифровой подписи (SigCheck).' },
-        @{ Type='ps'; Name='Suspicious Scheduler'; Url='https://raw.githubusercontent.com/nolww/project-mohr/refs/heads/main/SuspiciousScheduler.ps1'; Desc='Ищет подозрительные задачи в Планировщике (автозапуск читов или скриптов чистки).' },
-        @{ Type='ps'; Name='Services (Lily)';      Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/Services.ps1'; Desc='Проверяет состояние критичных для SS служб Windows.' },
-        @{ Type='ps'; Name='Service Enabler';      Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/Service-Enabler.ps1'; Col=$cOrange; Desc='[Осторожно] Включает обратно отключённые службы (менять систему только после фиксации факта отключения!).' },
-        @{ Type='ps'; Name='Remove Tampering';     Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/IHateScreensharing.ps1'; Col=$cOrange; Desc='[Осторожно] Снимает блокировки/твики, которые мешают проводить проверку (DisallowRun и т.п.).' },
-        @{ Type='ps'; Name='AnyDesk Reset';        Url='https://raw.githubusercontent.com/spokwn/powershells/refs/heads/main/anydesk.ps1'; Col=$cOrange; Desc='Сброс настроек/ID AnyDesk (используй, только если понимаешь зачем — может разорвать сессию!).' }
     )},
-    @{ Header='📁  КОМБАЙНЫ (ALL-IN-ONE) И СБОРЩИКИ УТИЛИТ'; Items=@(
-        @{ Type='ps'; Name='All-in-One (Enr1c0o)'; Url='https://raw.githubusercontent.com/Enr1c0o/Powershell-Scripts/refs/heads/main/All-in-one.ps1'; Desc='Большой комплексный скрипт — прогоняет сразу набор проверок артефактов Windows и Minecraft.' },
-        @{ Type='ps'; Name='Mini SS (l4rpsucks)';  Url='https://raw.githubusercontent.com/l4rpsucks/Scripts/refs/heads/main/miniss.ps1'; Desc='Короткая быстрая проверка основных следов, когда нужно быстро пробежаться по системе.' },
-        @{ Type='ps'; Name='Spokwn Collect All';   Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/Spokwn-Collect.ps1'; Col=$cTeal; Desc='Автоматически скачивает весь набор SS-инструментов Spokwn в одну папку.' },
-        @{ Type='ps'; Name='Collector + AV Excl.'; Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/Collector.ps1'; Col=$cOrange; Desc='Скачивает пакет SS-инструментов и добавляет папку в исключения антивируса.' }
+    @{ Header='[ПАПКА] СИСТЕМА, ПЛАНИРОВЩИК, ПОДПИСИ И КОМБАЙНЫ'; Items=@(
+        @{ Type='ps'; Name='Common Directories';   Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/CommonDirectories.ps1'; Desc='Проверяет типовые папки Windows, где игроки обычно прячут читы, инжекторы и конфиги.' },
+        @{ Type='ps'; Name='Streams (ADS)';        Url='https://raw.githubusercontent.com/spokwn/powershells/refs/heads/main/Streams.ps1'; Desc='Ищет альтернативные потоки NTFS (Zone.Identifier и скрытые ADS).' },
+        @{ Type='ps'; Name='Signatures';           Url='https://raw.githubusercontent.com/spokwn/powershells/refs/heads/main/signatures.ps1'; Desc='Массовая проверка цифровых подписей исполняемых файлов.' },
+        @{ Type='ps'; Name='Signed Sched. Tasks';  Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/Signed-Scheduled-Tasks'; Desc='Задания планировщика Windows с проверкой цифровой подписи (SigCheck).' },
+        @{ Type='ps'; Name='Suspicious Scheduler'; Url='https://raw.githubusercontent.com/nolww/project-mohr/refs/heads/main/SuspiciousScheduler.ps1'; Desc='Поиск подозрительных задач автозапуска читов или скриптов чистки.' },
+        @{ Type='ps'; Name='Services (Lily)';      Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/Services.ps1'; Desc='Проверка состояния критичных для SS служб Windows.' },
+        @{ Type='ps'; Name='All-in-One (Enr1c0o)'; Url='https://raw.githubusercontent.com/Enr1c0o/Powershell-Scripts/refs/heads/main/All-in-one.ps1'; Desc='Комплексный скрипт — прогоняет сразу набор проверок артефактов Windows и Minecraft.' },
+        @{ Type='ps'; Name='Mini SS (l4rpsucks)';  Url='https://raw.githubusercontent.com/l4rpsucks/Scripts/refs/heads/main/miniss.ps1'; Desc='Короткая быстрая проверка основных следов.' },
+        @{ Type='ps'; Name='Spokwn Collect All';   Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/Spokwn-Collect.ps1'; Col=$cTeal; Desc='Скачивает весь набор SS-инструментов Spokwn в одну папку.' },
+        @{ Type='ps'; Name='Collector + AV Excl.'; Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/Collector.ps1'; Col=$cOrange; Desc='Скачивает пакет SS-инструментов и добавляет папку в исключения антивируса.' },
+        @{ Type='ps'; Name='Service Enabler';      Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/Service-Enabler.ps1'; Col=$cOrange; Desc='[Осторожно] Включает отключённые службы (используй только ПОСЛЕ фиксации!).' },
+        @{ Type='ps'; Name='Remove Tampering';     Url='https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/IHateScreensharing.ps1'; Col=$cOrange; Desc='[Осторожно] Снимает блокировки/твики, мешающие проверке (DisallowRun и т.п.).' },
+        @{ Type='ps'; Name='AnyDesk Reset';        Url='https://raw.githubusercontent.com/spokwn/powershells/refs/heads/main/anydesk.ps1'; Col=$cOrange; Desc='[Осторожно] Сброс ID/настроек AnyDesk — может разорвать текущую сессию!' }
     )}
 )
 
-# ---------- СТРАНИЦА 5: УТИЛИТЫ ДЛЯ СКАЧИВАНИЯ (БРАУЗЕР) ----------
+# ==================== [6] УТИЛИТЫ (СКАЧАТЬ / ВЕБ) ====================
 Add-ToolPage 'dl' @(
-    @{ Header='📁  ПОИСК ПО ДИСКУ, БРАУЗЕР И СБОРЩИКИ'; Items=@(
-        @{ Type='dl'; Name='Everything (voidtools)'; Url='https://www.voidtools.com/'; Desc='Мгновенный поиск файлов по всем дискам через MFT (дата, размер, regex, поиск скрытых MZ).' },
+    @{ Header='[ПАПКА] SYSTEM INFORMER, ПОИСК И ПУТИ'; Items=@(
+        @{ Type='dl'; Name='System Informer Canary'; Url='https://systeminformer.sourceforge.io/canary'; Desc='Обязательно Canary-сборка с Kernel-Mode Driver для дампов csrss, служб и Unloaded DLL.' },
+        @{ Type='dl'; Name='Everything (voidtools)'; Url='https://www.voidtools.com/downloads/'; Desc='Мгновенный поиск по MFT: дата изменения, размер, regex, поиск скрытых MZ-заголовков.' },
+        @{ Type='dl'; Name='PathsParser (Spokwn)';   Url='https://github.com/spokwn/PathsParser'; Desc='Авторазбор paths.txt после дампа csrss.exe (находит неподписанные и удалённые пути).' },
         @{ Type='dl'; Name='MSC Browser Scanner';    Url='https://github.com/ricniclac2/msc-browser-scanner/releases/tag/Beta'; Desc='Быстро сканирует загрузки браузеров на чит-jar и подозрительные .exe.' },
         @{ Type='dl'; Name='Screenshare Collector';  Url='https://github.com/txvch/Screenshare-Collector'; Desc='Сборщик популярных SS-программ в одном месте.' }
     )},
-    @{ Header='📁  ПАМЯТЬ (RAM), ДАМПЫ, DMA И СЕТЬ'; Items=@(
-        @{ Type='dl'; Name='Magnet DumpIt';          Url='https://www.magnetforensics.com/resources/magnet-dumpit-for-windows/'; Desc='Сверхбыстрое снятие полного дампа ОЗУ Windows (для глубокого анализа).' },
-        @{ Type='dl'; Name='Magnet RAM Capture';     Url='https://www.magnetforensics.com/resources/magnet-ram-capture/'; Desc='Лёгкая утилита от Magnet Forensics для захвата физической памяти (RAM).' },
-        @{ Type='dl'; Name='MarsPixel Dump Analyzer';Url='https://github.com/zedoonvm1/MarsPixelDumpAnalyzer/releases/tag/Dev'; Desc='Автоанализ дампов ядра/ОЗУ: ищет fileless-лоадеры, LOLBins, обфускацию PS, Java-инжекты.' },
-        @{ Type='dl'; Name='StormSS Fuser Finder';   Url='https://github.com/Sorted1/StormSS-Fuser-Finder/releases/download/Main/Storm.Fuser.Finder.zip'; Desc='Поиск аппаратных DMA / FPGA fuser-устройств (если есть подозрение на второй ПК/DMA).' },
-        @{ Type='dl'; Name='TCPView (Sysinternals)'; Url='https://download.sysinternals.com/files/TCPView.zip'; Desc='Показывает все активные сетевые соединения по процессам в реальном времени (против прокси-читов).' }
+    @{ Header='[ПАПКА] СТАТИЧЕСКИЙ АНАЛИЗ, ДЕКОМПИЛЯТОРЫ И ПЕСОЧНИЦЫ'; Items=@(
+        @{ Type='dl'; Name='Detect It Easy (DiE)';   Url='https://github.com/horsicq/DIE-engine/releases/download/3.09/die_win64_portable_3.09_x64.zip'; Desc='Статический анализ .exe/.dll без запуска: пакеры (Themida/VMProtect), энтропия, импорты, строки.' },
+        @{ Type='dl'; Name='Recaf (Java Decomp.)';   Url='https://github.com/Col-E/Recaf'; Desc='Редактор/декомпилятор Java-байткода для разбора подозрительных .jar и .class модов.' },
+        @{ Type='dl'; Name='HxD (Hex Editor)';       Url='https://mh-nexus.de/en/hxd/'; Desc='Hex-редактор для просмотра сырых байтов файлов, дисков и сигнатур (MZ/PK).' },
+        @{ Type='dl'; Name='BinText (Strings)';      Url='https://www.majorgeeks.com/files/details/bintext.html'; Desc='Извлекает читаемые ASCII/Unicode строки, URL, пути и команды из подозрительных файлов.' },
+        @{ Type='dl'; Name='Tria.ge (Песочница)';    Url='https://tria.ge/'; Desc='Безопасная онлайн-песочница: проверяй подозрительные файлы там, НЕ запускай их на ПК игрока!' },
+        @{ Type='dl'; Name='ANY.RUN (Песочница)';    Url='https://any.run/'; Desc='Интерактивная браузерная ВМ для динамического анализа файлов (нужна корпоративная почта).' },
+        @{ Type='dl'; Name='MeowResolver';           Url='https://github.com/MeowTonynoh/MeowResolver'; Desc='Разбор/деобфускация и анализ подозрительных модов.' },
+        @{ Type='dl'; Name='MeowImportsChecker';     Url='https://github.com/MeowTonynoh/MeowImportsChecker'; Desc='Проверяет таблицу импортов DLL/EXE — палит инжекторы (VirtualAllocEx, JNI и т.д.).' },
+        @{ Type='dl'; Name='MeowClientFucker';       Url='https://github.com/MeowTonynoh/MeowClientFucker'; Desc='Утилита для анализа и детекта чит-клиентов.' }
     )},
-    @{ Header='📁  TIMELINE (ActivitiesCache), РЕЕСТР И ЗАДАЧИ'; Items=@(
-        @{ Type='dl'; Name='WxTCmd (EZ Tools)';      Url='https://download.ericzimmermanstools.com/net9/WxTCmd.zip'; Desc='Парсит ActivitiesCache.db в CSV (видно запуски и копирования файлов в UTC).' },
-        @{ Type='dl'; Name='Timeline Explorer';      Url='https://download.ericzimmermanstools.com/net9/TimelineExplorer.zip'; Desc='Просмотрщик CSV-таблиц от WxTCmd, MFTECmd, PECmd с быстрыми фильтрами.' },
+    @{ Header='[ПАПКА] USN JOURNAL, TIMELINE, РЕЕСТР И ЗАДАЧИ'; Items=@(
+        @{ Type='dl'; Name='MFTECmd (EZ Tools)';     Url='https://download.ericzimmermanstools.com/MFTECmd.zip'; Desc='Лучший парсер $UsnJrnl:$J и $MFT в CSV (поддерживает --vss, палит Timestomping и Hex-правки).' },
+        @{ Type='dl'; Name='Echo Journal Viewer';    Url='https://dl.echo.ac/tool/journal'; Desc='Простой графический просмотрщик USN Journal в один клик — удобен для быстрого старта.' },
+        @{ Type='dl'; Name='JournalTrace';           Url='https://github.com/ponei/JournalTrace/releases/download/1.0/JournalTrace.exe'; Desc='Продвинутый GUI-парсер USN Journal с причинами событий (Data Grid, Show file info).' },
+        @{ Type='dl'; Name='WxTCmd (Activities)';    Url='https://download.ericzimmermanstools.com/net9/WxTCmd.zip'; Desc='Парсит ActivitiesCache.db в CSV (запуски и копирования файлов в UTC).' },
+        @{ Type='dl'; Name='Timeline Explorer';      Url='https://download.ericzimmermanstools.com/net9/TimelineExplorer.zip'; Desc='Просмотрщик CSV-таблиц от MFTECmd, WxTCmd, PECmd с быстрыми фильтрами.' },
         @{ Type='dl'; Name='Vigils Task Parser';     Url='https://github.com/Inkenal/TaskParser/releases/download/main/VigilsTaskParser.exe'; Desc='Отдельный .exe парсер заданий Планировщика Windows.' },
         @{ Type='dl'; Name='Registry Scanner';       Url='https://github.com/Inkenal/RegistryScanner/releases/download/main/RegistryScanner.exe'; Desc='Отдельный .exe сканер веток реестра на следы читов и запусков.' }
     )},
-    @{ Header='📁  РАЗБОР МОДОВ, DLL И КЛИЕНТОВ (MeowTonynoh)'; Items=@(
-        @{ Type='dl'; Name='MeowResolver';           Url='https://github.com/MeowTonynoh/MeowResolver'; Desc='Инструмент для разбора/деобфускации и анализа подозрительных модов.' },
-        @{ Type='dl'; Name='MeowImportsChecker';     Url='https://github.com/MeowTonynoh/MeowImportsChecker'; Desc='Проверяет таблицу импортов (Imports) у DLL/EXE — палит инжекторы (VirtualAllocEx, JNI и т.д.).' },
-        @{ Type='dl'; Name='MeowClientFucker';       Url='https://github.com/MeowTonynoh/MeowClientFucker'; Desc='Специализированная утилита для анализа и детекта чит-клиентов.' }
+    @{ Header='[ПАПКА] ПАМЯТЬ (RAM), ДАМПЫ, DMA И СЕТЬ'; Items=@(
+        @{ Type='dl'; Name='Magnet DumpIt';          Url='https://www.magnetforensics.com/resources/magnet-dumpit-for-windows/'; Desc='Сверхбыстрое снятие полного дампа ОЗУ Windows (x86/x64/ARM64).' },
+        @{ Type='dl'; Name='Magnet RAM Capture';     Url='https://www.magnetforensics.com/resources/magnet-ram-capture/'; Desc='Лёгкая утилита от Magnet Forensics для захвата физической памяти (RAM).' },
+        @{ Type='dl'; Name='MarsPixel Dump Analyzer';Url='https://github.com/zedoonvm1/MarsPixelDumpAnalyzer/releases/tag/Dev'; Desc='Автоанализ дампов ядра/ОЗУ: fileless-лоадеры, LOLBins, обфускация PS, Java-инжекты.' },
+        @{ Type='dl'; Name='StormSS Fuser Finder';   Url='https://github.com/Sorted1/StormSS-Fuser-Finder/releases/download/Main/Storm.Fuser.Finder.zip'; Desc='Поиск аппаратных DMA / FPGA fuser-устройств.' },
+        @{ Type='dl'; Name='TCPView (Sysinternals)'; Url='https://download.sysinternals.com/files/TCPView.zip'; Desc='Все активные сетевые соединения по процессам в реальном времени (против прокси-читов).' }
     )}
 )
 
-Switch-Page 'main'
-wLog "FEELZ.GG SS HUB готов. Нажми '▶ ПОЛНЫЙ ЧЕК' или выбери раздел слева." 'Cyan'
-wLog "Наверху кнопка '🌐 ss.feelz.gg' открывает сайт, а справа вверху меняется период проверки (сейчас $($script:hrs)ч)." 'Gray'
+$form.Add_Shown({
+    Switch-Page 'main'
+    foreach ($tp in $script:toolPages) { Resize-ToolPage $tp }
+})
+
+wLog "FEELZ.GG SS HUB (made by mevvryk) готов к работе." 'Cyan'
+wLog "Нажми 'ПОЛНЫЙ ЧЕК' для комплексной проверки или выбери нужный раздел в меню слева." 'Gray'
 
 [void]$form.ShowDialog()
